@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Page
+    x:Class="VisaAtlas.Pages.CountryProfilePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    Background="Transparent"
+    mc:Ignorable="d">
+    <Grid Padding="24,16,24,16" RowSpacing="14">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Grid Grid.Row="0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Spacing="4">
+                <TextBlock Text="Country Profile" Style="{StaticResource TitleTextBlockStyle}" />
+                <TextBlock Text="Pick any country — see its passport access, who can visit it, and any briefing notes."
+                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Bottom">
+                <Button Content="Iraq" Click="OnQuick_Iraq" />
+                <Button Content="UAE" Click="OnQuick_UAE" />
+                <Button Content="USA" Click="OnQuick_USA" />
+                <Button Content="UK" Click="OnQuick_UK" />
+                <Button Content="EU" Click="OnQuick_EU" />
+            </StackPanel>
+        </Grid>
+
+        <!-- Country picker -->
+        <Grid Grid.Row="1" ColumnSpacing="12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <AutoSuggestBox x:Name="CountryBox"
+                            PlaceholderText="Type any country — e.g. Japan, Brazil, Iraq"
+                            QueryIcon="Find"
+                            TextChanged="CountryBox_TextChanged"
+                            SuggestionChosen="CountryBox_SuggestionChosen"
+                            QuerySubmitted="CountryBox_QuerySubmitted" />
+            <Button Grid.Column="1" Click="OnGenerate_Click"
+                    Style="{StaticResource AccentButtonStyle}"
+                    VerticalAlignment="Stretch">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <FontIcon Glyph="&#xE721;" FontSize="14" />
+                    <TextBlock Text="Generate Profile" />
+                </StackPanel>
+            </Button>
+        </Grid>
+
+        <!-- Profile content -->
+        <ScrollViewer Grid.Row="2">
+            <StackPanel x:Name="ProfilePanel" Spacing="16">
+                <Border Background="{ThemeResource LayerFillColorDefaultBrush}"
+                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                        BorderThickness="1" CornerRadius="8" Padding="20">
+                    <TextBlock Text="Pick a country to see its full visa profile."
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <InfoBar x:Name="StatusBar" Grid.Row="2" VerticalAlignment="Bottom"
+                 HorizontalAlignment="Left" IsOpen="False" Margin="16" />
+    </Grid>
+</Page>

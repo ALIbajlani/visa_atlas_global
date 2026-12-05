@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Visa Atlas — World Map</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+  html, body { margin: 0; padding: 0; height: 100%; background: #F4F8FA; font-family: 'Segoe UI', Roboto, sans-serif; }
+  #map { height: 100%; width: 100%; background: #F4F8FA; }
+  .leaflet-container { background: #F4F8FA; outline: none; }
+  .leaflet-control-attribution { background: rgba(255,255,255,0.85); color: #555; font-size: 9px; }
+  .leaflet-control-attribution a { color: #003049; }
+  /* Plain-text label that follows the cursor — dark text with white halo for
+     legibility on the light tiles. */
+  .leaflet-tooltip.country-label {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    padding: 0;
+    margin: 0;
+    color: #1B2B36;
+    font-size: 12px;
+    font-weight: 600;
+    text-shadow:
+      0 0 2px #FFFFFF,
+      0 0 4px rgba(255,255,255,0.9),
+      0 0 6px rgba(255,255,255,0.7);
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  .leaflet-tooltip.country-label::before { display: none; }
+  .leaflet-tooltip.country-label .req {
+    font-weight: 600;
+    margin-left: 6px;
+    opacity: 0.9;
+  }
+  .legend {
+    position: absolute; bottom: 16px; left: 16px; z-index: 1000;
+    background: rgba(255, 255, 255, 0.94);
+    color: #1B2B36; padding: 10px 14px; border-radius: 10px;
+    border: 1px solid rgba(212,175,55,0.45);
+    font-size: 11px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+  }
+  .legend-item { display: flex; align-items: center; gap: 8px; margin: 3px 0; }
+  .legend-swatch { width: 14px; height: 14px; border-radius: 3px; }
+  .empty-state {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    color: #003049; font-size: 13px; text-align: center;
+    background: rgba(255,255,255,0.95); padding: 20px 28px; border-radius: 12px;
+    border: 1px solid rgba(212,175,55,0.5); z-index: 1000;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+  }
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div class="legend">
+  <div style="font-weight:600; margin-bottom:6px; letter-spacing:1.2px; font-size:10px;">VISA REQUIREMENT</div>
+  <div class="legend-item"><div class="legend-swatch" style="background:#628141"></div>Visa-Free</div>
+  <div class="legend-item"><div class="legend-swatch" style="background:#FF9A86"></div>On-Arrival</div>
+  <div class="legend-item"><div class="legend-swatch" style="background:#FF6D1F"></div>E-Visa</div>
+  <div class="legend-item"><div class="legend-swatch" style="background:#60B5FF"></div>Required</div>
+  <div class="legend-item"><div class="legend-swatch" style="background:#FF0000"></div>Prohibited</div>
+  <div class="legend-item"><div class="legend-swatch" style="background:#7B8794"></div>No data</div>
+</div>
+<div id="empty" class="empty-state" style="display:none">Select a passport to color the world map.</div>
+
+<script>
+  // World bounds — fitted to the Mercator latitude range so the map fills
+  // the container vertically even on tall viewports.
+  const WORLD_BOUNDS = L.latLngBounds([[-85, -180], [85, 180]]);
+
+  let map = L.map('map', {
+    minZoom: 1,
+    maxZoom: 6,
+    zoomControl: true,
+    attributionControl: true,
+    worldCopyJump: true,
+    // Restrict pan so the user can't drag past the poles (avoids blank
+    // area top/bottom). Longitude still wraps via worldCopyJump.
+    maxBounds: [[-85, -540], [85, 540]],
+    maxBoundsViscosity: 1.0,
+    zoomSnap: 0.25,
+    zoomDelta: 0.5,
+    wheelPxPerZoomLevel: 90,
+    scrollWheelZoom: true
+  });
+
+  // Pick the zoom so the world fully covers the container in BOTH axes
+  // (no blank strips). At zoom z, the world is 256 * 2^z px wide AND tall;
+  // we need that >= the container's larger dimension. setMinZoom also
+  // locks the user from zooming out below full coverage.
+  function fillContainer() {
+    map.invalidateSize();
+    const size = map.getSize();
+    if (size.x === 0 || size.y === 0) { setTimeout(fillContainer, 80); return; }
+    // Zoom based on container HEIGHT only: world height >= viewport height
+    // (no blank top/bottom), but world width < container width so horizontal
+    // wrap fills the extra space with duplicate worlds.
+    let fillZoom = Math.log2(size.y / 256);
+    fillZoom = Math.ceil(fillZoom * 4) / 4;
+    fillZoom = Math.min(6, Math.max(1, fillZoom));
+    map.setMinZoom(fillZoom);
+    map.setView([20, 10], fillZoom, { animate: false });
+  }
+  // Initial view must be set before tiles will load. fillContainer handles
+  // both initial size + later resizes.
+  map.setView([20, 10], 2);
+  fillContainer();
+  window.addEventListener('resize', fillContainer);
+
+  // No base tiles: the country shapes are drawn on the plain map background,
+  // so the map works offline and needs no tile-provider API key.
+
+  let geoLayer = null;
+  let originName = null;
+  let visaRules = {};   // { "Country Name": "Exempt" | "OnArrival" | ... }
+
+  function colorFor(req) {
+    switch (req) {
+      case 'Exempt':     return '#628141';   // olive green
+      case 'OnArrival':  return '#FF9A86';   // light salmon
+      case 'EVisa':      return '#FF6D1F';   // bright orange
+      case 'Required':   return '#60B5FF';   // sky blue
+      case 'Prohibited': return '#FF0000';   // bright red
+      default:           return '#7B8794';   // muted slate (no data)
+    }
+  }
+  function labelFor(req) {
+    switch (req) {
+      case 'Exempt':     return 'Visa-Free';
+      case 'OnArrival':  return 'On-Arrival';
+      case 'EVisa':      return 'E-Visa';
+      case 'Required':   return 'Visa Required';
+      case 'Prohibited': return 'Prohibited';
+      default:           return 'No data';
+    }
+  }
+
+  // Map of GeoJSON country names that don't match the app's naming
+  const ALIASES = {
+    "United States of America": "United States",
+    "Republic of the Congo": "Congo",
+    "Democratic Republic of the Congo": "DR Congo",
+    "Republic of Serbia": "Serbia",
+    "United Republic of Tanzania": "Tanzania",
+    "The Bahamas": "Bahamas",
+    "Republic of Korea": "South Korea",
+    "Korea, Republic of": "South Korea",
+    "Korea, Democratic People's Republic of": "North Korea",
+    "Russian Federation": "Russia",
+    "Iran (Islamic Republic of)": "Iran",
+    "Bolivia (Plurinational State of)": "Bolivia",
+    "Venezuela (Bolivarian Republic of)": "Venezuela",
+    "Syrian Arab Republic": "Syria",
+    "Lao People's Democratic Republic": "Laos",
+    "Viet Nam": "Vietnam",
+    "Macedonia": "North Macedonia",
+    "Republic of Moldova": "Moldova",
+    "Czech Republic": "Czech Republic",
+    "Czechia": "Czech Republic",
+    "Tanzania": "Tanzania",
+    "Ivory Coast": "Ivory Coast",
+    "Côte d'Ivoire": "Ivory Coast",
+    "Cabo Verde": "Cape Verde",
+    "Eswatini": "Swaziland",
+    "Brunei Darussalam": "Brunei",
+    "Türkiye": "Türkiye",
+    "Turkey": "Türkiye"
+  };
+
+  function lookupReq(name) {
+    if (!name) return null;
+    const aliased = ALIASES[name] || name;
+    return visaRules[aliased] || visaRules[name] || null;
+  }
+
+  function styleFor(feature) {
+    const name = feature.properties && (feature.properties.ADMIN || feature.properties.name);
+    const req = lookupReq(name);
+    return {
+      fillColor: colorFor(req),
+      weight: 0.6,
+      color: '#8FA3AD',     // soft slate border — visible on the light base
+      fillOpacity: req ? 0.85 : 0.30
+    };
+  }
+
+  function highlight(layer) {
+    layer.setStyle({ weight: 2.2, color: '#D4AF37' });   // champagne hover ring
+    layer.bringToFront();
+  }
+
+  function resetHighlight(layer) {
+    geoLayer.resetStyle(layer);
+  }
+
+  // --- Delayed plain-text hover label ---
+  // Pattern: on mouseover, start a 1s timer. If the mouse stays, show the
+  // label. If the mouse leaves first, cancel the timer and ensure no label
+  // is shown. Only one label exists at a time, so multiple quick hovers
+  // never stack into a "crazy" pile of tooltips.
+  let hoverTimer = null;
+  let activeLabelLayer = null;
+
+  function clearHoverTimer() {
+    if (hoverTimer) { clearTimeout(hoverTimer); hoverTimer = null; }
+  }
+
+  function hideActiveLabel() {
+    if (activeLabelLayer) {
+      try { activeLabelLayer.unbindTooltip(); } catch (e) {}
+      activeLabelLayer = null;
+    }
+  }
+
+  function bindFeature(feature, layer) {
+    const name = feature.properties.ADMIN || feature.properties.name;
+    layer.on('mouseover', () => {
+      highlight(layer);
+      clearHoverTimer();
+      hideActiveLabel();
+      hoverTimer = setTimeout(() => {
+        // Mouse has stayed on this country for 1s — show the label.
+        const req = lookupReq(name);
+        const reqLabel = labelFor(req);
+        const reqColor = colorFor(req);
+        const html = req
+          ? `${name}<span class="req" style="color:${reqColor}">· ${reqLabel}</span>`
+          : name;
+        try {
+          layer.bindTooltip(html, {
+            sticky: true,
+            direction: 'top',
+            offset: [0, -6],
+            opacity: 1,
+            className: 'country-label',
+            permanent: false
+          }).openTooltip();
+          activeLabelLayer = layer;
+        } catch (e) {}
+        hoverTimer = null;
+      }, 1000);
+    });
+    layer.on('mouseout', () => {
+      resetHighlight(layer);
+      clearHoverTimer();
+      hideActiveLabel();
+    });
+    layer.on('click', () => {
+      clearHoverTimer();
+      hideActiveLabel();
+      try {
+        window.chrome.webview.postMessage({ kind: 'country-click', name });
+      } catch (e) {}
+    });
+  }
+
+  // Safety net: if the cursor leaves the entire map area, clear everything.
+  document.getElementById('map').addEventListener('mouseleave', () => {
+    clearHoverTimer();
+    hideActiveLabel();
+  });
+
+  function loadGeo() {
+    return fetch('https://raw.githubusercontent.com/datasets/geo-countries/master/data/countries.geojson')
+      .then(r => r.json())
+      .then(geo => {
+        geoLayer = L.geoJSON(geo, {
+          style: styleFor,
+          onEachFeature: bindFeature
+        }).addTo(map);
+      })
+      .catch(err => {
+        document.getElementById('empty').style.display = 'block';
+        document.getElementById('empty').innerText = 'Could not load world boundaries (offline?). Check your connection.';
+      });
+  }
+
+  function refreshStyles() {
+    if (!geoLayer) return;
+    geoLayer.eachLayer(l => geoLayer.resetStyle(l));
+    document.getElementById('empty').style.display = Object.keys(visaRules).length ? 'none' : 'block';
+  }
+
+  // Receive messages from the host (C# side)
+  if (window.chrome && window.chrome.webview) {
+    window.chrome.webview.addEventListener('message', e => {
+      try {
+        const data = (typeof e.data === 'string') ? JSON.parse(e.data) : e.data;
+        if (data && data.rules) {
+          visaRules = data.rules;
+          originName = data.origin || null;
+          refreshStyles();
+        }
+      } catch (err) {}
+    });
+  }
+
+  loadGeo().then(() => {
+    document.getElementById('empty').style.display = Object.keys(visaRules).length ? 'none' : 'block';
+  });
+</script>
+</body>
+</html>

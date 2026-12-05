@@ -1,0 +1,491 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Window
+    x:Class="VisaAtlas.SplashWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    Title="Iraq Visa Tracking System"
+    mc:Ignorable="d">
+
+    <Grid x:Name="RootGrid" Loaded="OnRootLoaded">
+        <Grid.Resources>
+
+            <!-- Shared style for the wordmark letters.
+                 Each starts hidden + slid down 10px; entry animation slides up + fades in. -->
+            <Style x:Key="WordmarkLetterStyle" TargetType="TextBlock">
+                <Setter Property="FontSize" Value="28"/>
+                <Setter Property="FontWeight" Value="Bold"/>
+                <Setter Property="Foreground" Value="White"/>
+                <Setter Property="Margin" Value="4,0"/>
+                <Setter Property="Opacity" Value="0"/>
+            </Style>
+
+            <!-- ============== ENTRY STORYBOARD ============== -->
+            <Storyboard x:Name="EntryStoryboard">
+                <!-- Logo plate: scale+fade-in, precision lock-in -->
+                <DoubleAnimation Storyboard.TargetName="LogoBlock" Storyboard.TargetProperty="Opacity"
+                                 From="0" To="1" Duration="0:0:0.7" />
+                <DoubleAnimation Storyboard.TargetName="LogoScale" Storyboard.TargetProperty="ScaleX"
+                                 From="0.6" To="1.0" Duration="0:0:0.8">
+                    <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+                </DoubleAnimation>
+                <DoubleAnimation Storyboard.TargetName="LogoScale" Storyboard.TargetProperty="ScaleY"
+                                 From="0.6" To="1.0" Duration="0:0:0.8">
+                    <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+                </DoubleAnimation>
+
+                <!-- Sunburst rays: slow continuous rotation (both layers locked) -->
+                <DoubleAnimation Storyboard.TargetName="SunburstRotate" Storyboard.TargetProperty="Angle"
+                                 From="0" To="360" Duration="0:1:0" RepeatBehavior="Forever"/>
+                <DoubleAnimation Storyboard.TargetName="SunburstRotate2" Storyboard.TargetProperty="Angle"
+                                 From="0" To="360" Duration="0:1:0" RepeatBehavior="Forever"/>
+
+
+                <!-- 10 letters cascade in — each fades + slides up 10→0 with CubicEase (60ms stagger) -->
+                <DoubleAnimation Storyboard.TargetName="Letter01" Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.40" BeginTime="0:0:0.55"/>
+                <DoubleAnimation Storyboard.TargetName="Letter01Trans" Storyboard.TargetProperty="Y" From="10" To="0" Duration="0:0:0.50" BeginTime="0:0:0.55">
+                    <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+                </DoubleAnimation>
+
+                <DoubleAnimation Storyboard.TargetName="Letter02" Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.40" BeginTime="0:0:0.61"/>
+                <DoubleAnimation Storyboard.TargetName="Letter02Trans" Storyboard.TargetProperty="Y" From="10" To="0" Duration="0:0:0.50" BeginTime="0:0:0.61">
+                    <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+                </DoubleAnimation>
+
+                <DoubleAnimation Storyboard.TargetName="Letter03" Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.40" BeginTime="0:0:0.67"/>
+                <DoubleAnimation Storyboard.TargetName="Letter03Trans" Storyboard.TargetProperty="Y" From="10" To="0" Duration="0:0:0.50" BeginTime="0:0:0.67">
+                    <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+                </DoubleAnimation>
+
+                <DoubleAnimation Storyboard.TargetName="Letter04" Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.40" BeginTime="0:0:0.73"/>
+                <DoubleAnimation Storyboard.TargetName="Letter04Trans" Storyboard.TargetProperty="Y" From="10" To="0" Duration="0:0:0.50" BeginTime="0:0:0.73">
+                    <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+                </DoubleAnimation>
+
+                <DoubleAnimation Storyboard.TargetName="Letter05" Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.40" BeginTime="0:0:0.79"/>
+                <DoubleAnimation Storyboard.TargetName="Letter05Trans" Storyboard.TargetProperty="Y" From="10" To="0" Duration="0:0:0.50" BeginTime="0:0:0.79">
+                    <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+                </DoubleAnimation>
+
+                <DoubleAnimation Storyboard.TargetName="Letter06" Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.40" BeginTime="0:0:0.85"/>
+                <DoubleAnimation Storyboard.TargetName="Letter06Trans" Storyboard.TargetProperty="Y" From="10" To="0" Duration="0:0:0.50" BeginTime="0:0:0.85">
+                    <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+                </DoubleAnimation>
+
+                <DoubleAnimation Storyboard.TargetName="Letter07" Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.40" BeginTime="0:0:0.91"/>
+                <DoubleAnimation Storyboard.TargetName="Letter07Trans" Storyboard.TargetProperty="Y" From="10" To="0" Duration="0:0:0.50" BeginTime="0:0:0.91">
+                    <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+                </DoubleAnimation>
+
+                <DoubleAnimation Storyboard.TargetName="Letter08" Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.40" BeginTime="0:0:0.97"/>
+                <DoubleAnimation Storyboard.TargetName="Letter08Trans" Storyboard.TargetProperty="Y" From="10" To="0" Duration="0:0:0.50" BeginTime="0:0:0.97">
+                    <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+                </DoubleAnimation>
+
+                <DoubleAnimation Storyboard.TargetName="Letter09" Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.40" BeginTime="0:0:1.03"/>
+                <DoubleAnimation Storyboard.TargetName="Letter09Trans" Storyboard.TargetProperty="Y" From="10" To="0" Duration="0:0:0.50" BeginTime="0:0:1.03">
+                    <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+                </DoubleAnimation>
+
+                <DoubleAnimation Storyboard.TargetName="Letter10" Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.40" BeginTime="0:0:1.09"/>
+                <DoubleAnimation Storyboard.TargetName="Letter10Trans" Storyboard.TargetProperty="Y" From="10" To="0" Duration="0:0:0.50" BeginTime="0:0:1.09">
+                    <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+                </DoubleAnimation>
+
+                <!-- Champagne accent bar grows after letters -->
+                <DoubleAnimation Storyboard.TargetName="AccentBar" Storyboard.TargetProperty="Width"
+                                 From="0" To="540" Duration="0:0:0.85" BeginTime="0:0:1.30">
+                    <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+                </DoubleAnimation>
+                <DoubleAnimation Storyboard.TargetName="AccentBarGlow" Storyboard.TargetProperty="Width"
+                                 From="0" To="540" Duration="0:0:0.85" BeginTime="0:0:1.30">
+                    <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+                </DoubleAnimation>
+
+                <!-- VISA TRACKING SYSTEM -->
+                <DoubleAnimation Storyboard.TargetName="SubtitleBlock" Storyboard.TargetProperty="Opacity"
+                                 From="0" To="1" Duration="0:0:0.55" BeginTime="0:0:1.55"/>
+
+                <!-- Route + plane fade in, then plane glides L→R looping forever -->
+                <DoubleAnimation Storyboard.TargetName="RouteBlock" Storyboard.TargetProperty="Opacity"
+                                 From="0" To="1" Duration="0:0:0.6" BeginTime="0:0:1.75"/>
+                <DoubleAnimationUsingKeyFrames Storyboard.TargetName="PlaneTrans" Storyboard.TargetProperty="X"
+                                               BeginTime="0:0:1.75" RepeatBehavior="Forever">
+                    <EasingDoubleKeyFrame KeyTime="0:0:0" Value="-200">
+                        <EasingDoubleKeyFrame.EasingFunction><CubicEase EasingMode="EaseIn"/></EasingDoubleKeyFrame.EasingFunction>
+                    </EasingDoubleKeyFrame>
+                    <EasingDoubleKeyFrame KeyTime="0:0:3.0" Value="620">
+                        <EasingDoubleKeyFrame.EasingFunction><CubicEase EasingMode="EaseOut"/></EasingDoubleKeyFrame.EasingFunction>
+                    </EasingDoubleKeyFrame>
+                </DoubleAnimationUsingKeyFrames>
+
+                <!-- Wake line grows behind the plane, syncing with its glide -->
+                <DoubleAnimationUsingKeyFrames Storyboard.TargetName="WakeLine" Storyboard.TargetProperty="X2"
+                                               BeginTime="0:0:1.75" RepeatBehavior="Forever"
+                                               EnableDependentAnimation="True">
+                    <EasingDoubleKeyFrame KeyTime="0:0:0" Value="20">
+                        <EasingDoubleKeyFrame.EasingFunction><CubicEase EasingMode="EaseIn"/></EasingDoubleKeyFrame.EasingFunction>
+                    </EasingDoubleKeyFrame>
+                    <EasingDoubleKeyFrame KeyTime="0:0:3.0" Value="580">
+                        <EasingDoubleKeyFrame.EasingFunction><CubicEase EasingMode="EaseOut"/></EasingDoubleKeyFrame.EasingFunction>
+                    </EasingDoubleKeyFrame>
+                </DoubleAnimationUsingKeyFrames>
+
+                <!-- Pips cascade -->
+                <DoubleAnimation Storyboard.TargetName="Pip1" Storyboard.TargetProperty="Opacity" From="0.25" To="1" Duration="0:0:0.3" BeginTime="0:0:2.00"/>
+                <DoubleAnimation Storyboard.TargetName="Pip2" Storyboard.TargetProperty="Opacity" From="0.25" To="1" Duration="0:0:0.3" BeginTime="0:0:2.10"/>
+                <DoubleAnimation Storyboard.TargetName="Pip3" Storyboard.TargetProperty="Opacity" From="0.25" To="1" Duration="0:0:0.3" BeginTime="0:0:2.20"/>
+                <DoubleAnimation Storyboard.TargetName="Pip4" Storyboard.TargetProperty="Opacity" From="0.25" To="1" Duration="0:0:0.3" BeginTime="0:0:2.30"/>
+                <DoubleAnimation Storyboard.TargetName="Pip5" Storyboard.TargetProperty="Opacity" From="0.25" To="1" Duration="0:0:0.3" BeginTime="0:0:2.40"/>
+
+                <!-- Stats -->
+                <DoubleAnimation Storyboard.TargetName="StatsBlock" Storyboard.TargetProperty="Opacity"
+                                 From="0" To="0.85" Duration="0:0:0.5" BeginTime="0:0:2.55"/>
+
+                <!-- Progress bar -->
+                <DoubleAnimation Storyboard.TargetName="ProgressFill" Storyboard.TargetProperty="Width"
+                                 From="0" To="540" Duration="0:0:3.4">
+                    <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseInOut"/></DoubleAnimation.EasingFunction>
+                </DoubleAnimation>
+
+                <!-- Loading + footer -->
+                <DoubleAnimation Storyboard.TargetName="LoadingText" Storyboard.TargetProperty="Opacity"
+                                 From="0" To="1" Duration="0:0:0.5" BeginTime="0:0:2.20"/>
+                <DoubleAnimation Storyboard.TargetName="CopyrightText" Storyboard.TargetProperty="Opacity"
+                                 From="0" To="0.6" Duration="0:0:0.5" BeginTime="0:0:2.70"/>
+            </Storyboard>
+
+            <!-- ============== AMBIENT (RepeatBehavior=Forever) ============== -->
+            <Storyboard x:Name="AmbientStoryboard">
+                <!-- Logo halo breathing — 0.2 ↔ 0.6 opacity, SineEase, 1.5s -->
+                <DoubleAnimation Storyboard.TargetName="LogoHalo" Storyboard.TargetProperty="Opacity"
+                                 From="0.2" To="0.6" Duration="0:0:1.5"
+                                 AutoReverse="True" RepeatBehavior="Forever">
+                    <DoubleAnimation.EasingFunction>
+                        <SineEase EasingMode="EaseInOut"/>
+                    </DoubleAnimation.EasingFunction>
+                </DoubleAnimation>
+                <!-- Sunburst opacity breathing — subtle "alive" feeling -->
+                <DoubleAnimation Storyboard.TargetName="SunburstRays" Storyboard.TargetProperty="Opacity"
+                                 From="0.75" To="1.0" Duration="0:0:2.0"
+                                 AutoReverse="True" RepeatBehavior="Forever"/>
+                <!-- Twinkle a few stars -->
+                <DoubleAnimation Storyboard.TargetName="TwinkleStar1" Storyboard.TargetProperty="Opacity"
+                                 From="0.2" To="0.95" Duration="0:0:1.4"
+                                 AutoReverse="True" RepeatBehavior="Forever"/>
+                <DoubleAnimation Storyboard.TargetName="TwinkleStar2" Storyboard.TargetProperty="Opacity"
+                                 From="0.85" To="0.15" Duration="0:0:1.7"
+                                 AutoReverse="True" RepeatBehavior="Forever"/>
+                <DoubleAnimation Storyboard.TargetName="TwinkleStar3" Storyboard.TargetProperty="Opacity"
+                                 From="0.3" To="0.9" Duration="0:0:2.0"
+                                 AutoReverse="True" RepeatBehavior="Forever"/>
+                <DoubleAnimation Storyboard.TargetName="TwinkleStar4" Storyboard.TargetProperty="Opacity"
+                                 From="0.7" To="0.2" Duration="0:0:1.6"
+                                 AutoReverse="True" RepeatBehavior="Forever"/>
+            </Storyboard>
+
+            <!-- ============== EXIT ============== -->
+            <Storyboard x:Name="ExitStoryboard">
+                <DoubleAnimation Storyboard.TargetName="RootGrid" Storyboard.TargetProperty="Opacity"
+                                 To="0" Duration="0:0:0.45">
+                    <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseIn"/></DoubleAnimation.EasingFunction>
+                </DoubleAnimation>
+                <DoubleAnimation Storyboard.TargetName="ContentScale" Storyboard.TargetProperty="ScaleX"
+                                 To="1.04" Duration="0:0:0.45"/>
+                <DoubleAnimation Storyboard.TargetName="ContentScale" Storyboard.TargetProperty="ScaleY"
+                                 To="1.04" Duration="0:0:0.45"/>
+            </Storyboard>
+        </Grid.Resources>
+
+        <!-- ============ Deep Petrol Studio Background ============ -->
+        <Grid.Background>
+            <RadialGradientBrush Center="0.3,0.3" GradientOrigin="0.3,0.3" RadiusX="0.85" RadiusY="0.85">
+                <GradientStop Color="#1A3D4C" Offset="0"/>
+                <GradientStop Color="#0A2533" Offset="0.6"/>
+                <GradientStop Color="#02121A" Offset="1"/>
+            </RadialGradientBrush>
+        </Grid.Background>
+
+        <!-- ============ Star field — many small static + 4 twinkling ============ -->
+        <Canvas IsHitTestVisible="False">
+            <!-- Static stars -->
+            <Ellipse Width="1.5" Height="1.5" Fill="White" Opacity="0.6" Canvas.Left="60"  Canvas.Top="50"/>
+            <Ellipse Width="1"   Height="1"   Fill="White" Opacity="0.5" Canvas.Left="100" Canvas.Top="80"/>
+            <Ellipse Width="2"   Height="2"   Fill="White" Opacity="0.7" Canvas.Left="140" Canvas.Top="40"/>
+            <Ellipse Width="1.5" Height="1.5" Fill="White" Opacity="0.4" Canvas.Left="180" Canvas.Top="100"/>
+            <Ellipse Width="1"   Height="1"   Fill="White" Opacity="0.6" Canvas.Left="220" Canvas.Top="60"/>
+            <Ellipse Width="1.5" Height="1.5" Fill="White" Opacity="0.5" Canvas.Left="250" Canvas.Top="130"/>
+            <Ellipse Width="1"   Height="1"   Fill="White" Opacity="0.8" Canvas.Left="80"  Canvas.Top="160"/>
+            <Ellipse Width="2"   Height="2"   Fill="White" Opacity="0.4" Canvas.Left="40"  Canvas.Top="220"/>
+            <Ellipse Width="1"   Height="1"   Fill="White" Opacity="0.6" Canvas.Left="120" Canvas.Top="240"/>
+            <Ellipse Width="1.5" Height="1.5" Fill="White" Opacity="0.5" Canvas.Left="170" Canvas.Top="200"/>
+            <Ellipse Width="1"   Height="1"   Fill="White" Opacity="0.7" Canvas.Left="30"  Canvas.Top="320"/>
+            <Ellipse Width="1.5" Height="1.5" Fill="White" Opacity="0.4" Canvas.Left="90"  Canvas.Top="360"/>
+            <Ellipse Width="1"   Height="1"   Fill="White" Opacity="0.55" Canvas.Left="150" Canvas.Top="320"/>
+            <Ellipse Width="1.5" Height="1.5" Fill="White" Opacity="0.5" Canvas.Left="200" Canvas.Top="380"/>
+            <Ellipse Width="2"   Height="2"   Fill="White" Opacity="0.6" Canvas.Left="60"  Canvas.Top="430"/>
+            <Ellipse Width="1"   Height="1"   Fill="White" Opacity="0.7" Canvas.Left="120" Canvas.Top="450"/>
+            <Ellipse Width="1.5" Height="1.5" Fill="White" Opacity="0.5" Canvas.Left="240" Canvas.Top="430"/>
+            <Ellipse Width="1"   Height="1"   Fill="White" Opacity="0.6" Canvas.Left="540" Canvas.Top="50"/>
+            <Ellipse Width="1.5" Height="1.5" Fill="White" Opacity="0.55" Canvas.Left="580" Canvas.Top="100"/>
+            <Ellipse Width="1"   Height="1"   Fill="White" Opacity="0.5" Canvas.Left="620" Canvas.Top="40"/>
+            <Ellipse Width="2"   Height="2"   Fill="White" Opacity="0.4" Canvas.Left="660" Canvas.Top="80"/>
+            <Ellipse Width="1"   Height="1"   Fill="White" Opacity="0.7" Canvas.Left="700" Canvas.Top="140"/>
+            <Ellipse Width="1.5" Height="1.5" Fill="White" Opacity="0.5" Canvas.Left="740" Canvas.Top="60"/>
+            <Ellipse Width="1"   Height="1"   Fill="White" Opacity="0.6" Canvas.Left="560" Canvas.Top="200"/>
+            <Ellipse Width="1.5" Height="1.5" Fill="White" Opacity="0.55" Canvas.Left="610" Canvas.Top="240"/>
+            <Ellipse Width="1"   Height="1"   Fill="White" Opacity="0.5" Canvas.Left="650" Canvas.Top="300"/>
+            <Ellipse Width="2"   Height="2"   Fill="White" Opacity="0.4" Canvas.Left="710" Canvas.Top="270"/>
+            <Ellipse Width="1.5" Height="1.5" Fill="White" Opacity="0.6" Canvas.Left="540" Canvas.Top="350"/>
+            <Ellipse Width="1"   Height="1"   Fill="White" Opacity="0.7" Canvas.Left="600" Canvas.Top="390"/>
+            <Ellipse Width="1.5" Height="1.5" Fill="White" Opacity="0.5" Canvas.Left="690" Canvas.Top="410"/>
+            <Ellipse Width="1"   Height="1"   Fill="White" Opacity="0.6" Canvas.Left="740" Canvas.Top="350"/>
+            <!-- 4 named twinkling stars -->
+            <Ellipse x:Name="TwinkleStar1" Width="2" Height="2" Fill="White" Opacity="0.5" Canvas.Left="160" Canvas.Top="280"/>
+            <Ellipse x:Name="TwinkleStar2" Width="2" Height="2" Fill="White" Opacity="0.7" Canvas.Left="50"  Canvas.Top="120"/>
+            <Ellipse x:Name="TwinkleStar3" Width="2" Height="2" Fill="White" Opacity="0.5" Canvas.Left="680" Canvas.Top="350"/>
+            <Ellipse x:Name="TwinkleStar4" Width="2" Height="2" Fill="White" Opacity="0.7" Canvas.Left="700" Canvas.Top="200"/>
+        </Canvas>
+
+
+        <!-- ============ Main Content ============ -->
+        <StackPanel x:Name="ContentRoot" VerticalAlignment="Center" HorizontalAlignment="Center"
+                    Spacing="14" RenderTransformOrigin="0.5,0.5">
+            <StackPanel.RenderTransform>
+                <ScaleTransform x:Name="ContentScale" ScaleX="1" ScaleY="1"/>
+            </StackPanel.RenderTransform>
+
+            <!-- ============ Logo plate: sunburst rays + metallic gold ring + silver plate + app logo ============ -->
+            <!-- 150×150 viewport: center (75,75); rays span r=58→72 so the whole
+                 assembly fits within bounds. Plate uses a silver radial sheen and
+                 a layered bright/dim sunburst for a polished metallic look. -->
+            <Grid x:Name="LogoBlock" Width="150" Height="150" Opacity="0"
+                  HorizontalAlignment="Center" RenderTransformOrigin="0.5,0.5">
+                <Grid.RenderTransform>
+                    <ScaleTransform x:Name="LogoScale" ScaleX="1" ScaleY="1"/>
+                </Grid.RenderTransform>
+
+                <!-- 1. THE OUTER GOLDEN HALO — pulses in the AmbientStoryboard -->
+                <Ellipse x:Name="LogoHalo" Width="148" Height="148"
+                         HorizontalAlignment="Center" VerticalAlignment="Center"
+                         IsHitTestVisible="False" Opacity="0.4">
+                    <Ellipse.Fill>
+                        <RadialGradientBrush Center="0.5,0.5" RadiusX="0.5" RadiusY="0.5">
+                            <GradientStop Color="#D4AF37" Offset="0.6"/>
+                            <GradientStop Color="Transparent" Offset="1"/>
+                        </RadialGradientBrush>
+                    </Ellipse.Fill>
+                </Ellipse>
+
+                <!-- Sunburst BASE layer — thicker, dimmer champagne -->
+                <Path Stroke="#B8941F" StrokeThickness="2.2"
+                      StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                      RenderTransformOrigin="0.5,0.5" Opacity="0.55"
+                      Data="M 133,75 L 147,75 M 131.03,90.02 L 144.55,93.65 M 125.23,104 L 137.35,111 M 116.01,116.01 L 125.9,125.9 M 104,125.23 L 111,137.35 M 90.02,131.03 L 93.65,144.55 M 75,133 L 75,147 M 59.98,131.03 L 56.35,144.55 M 46,125.23 L 39,137.35 M 33.99,116.01 L 24.1,125.9 M 24.77,104 L 12.65,111 M 18.97,90.02 L 5.45,93.65 M 17,75 L 3,75 M 18.97,59.98 L 5.45,56.35 M 24.77,46 L 12.65,39 M 33.99,33.99 L 24.1,24.1 M 46,24.77 L 39,12.65 M 59.98,18.97 L 56.35,5.45 M 75,17 L 75,3 M 90.02,18.97 L 93.65,5.45 M 104,24.77 L 111,12.65 M 116.01,33.99 L 125.9,24.1 M 125.23,46 L 137.35,39 M 131.03,59.98 L 144.55,56.35">
+                    <Path.RenderTransform>
+                        <RotateTransform x:Name="SunburstRotate" Angle="0"/>
+                    </Path.RenderTransform>
+                </Path>
+
+                <!-- Sunburst HIGHLIGHT layer — thinner, bright champagne, on top of the base -->
+                <Path x:Name="SunburstRays" Stroke="#F9E79F" StrokeThickness="1.0"
+                      StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                      RenderTransformOrigin="0.5,0.5" Opacity="1"
+                      Data="M 133,75 L 147,75 M 131.03,90.02 L 144.55,93.65 M 125.23,104 L 137.35,111 M 116.01,116.01 L 125.9,125.9 M 104,125.23 L 111,137.35 M 90.02,131.03 L 93.65,144.55 M 75,133 L 75,147 M 59.98,131.03 L 56.35,144.55 M 46,125.23 L 39,137.35 M 33.99,116.01 L 24.1,125.9 M 24.77,104 L 12.65,111 M 18.97,90.02 L 5.45,93.65 M 17,75 L 3,75 M 18.97,59.98 L 5.45,56.35 M 24.77,46 L 12.65,39 M 33.99,33.99 L 24.1,24.1 M 46,24.77 L 39,12.65 M 59.98,18.97 L 56.35,5.45 M 75,17 L 75,3 M 90.02,18.97 L 93.65,5.45 M 104,24.77 L 111,12.65 M 116.01,33.99 L 125.9,24.1 M 125.23,46 L 137.35,39 M 131.03,59.98 L 144.55,56.35">
+                    <Path.RenderTransform>
+                        <RotateTransform x:Name="SunburstRotate2" Angle="0"/>
+                    </Path.RenderTransform>
+                </Path>
+
+                <!-- 2. THE METALLIC PLATE BORDER — dark with light-gray stroke -->
+                <Ellipse Width="110" Height="110"
+                         Stroke="#8A8A8A" StrokeThickness="2" Fill="#2C2C2C"
+                         HorizontalAlignment="Center" VerticalAlignment="Center"/>
+
+                <!-- 3. THE INNER METALLIC GRADIENT — brushed-steel surface -->
+                <Ellipse Width="102" Height="102"
+                         HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <Ellipse.Fill>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#E0E0E0" Offset="0"/>
+                            <GradientStop Color="#A0A0A0" Offset="0.5"/>
+                            <GradientStop Color="#454545" Offset="1"/>
+                        </LinearGradientBrush>
+                    </Ellipse.Fill>
+                </Ellipse>
+
+                <!-- Specular glass-dome highlight on the top-left of the brushed-steel surface -->
+                <Ellipse Width="32" Height="16" Fill="#66FFFFFF"
+                         HorizontalAlignment="Center" VerticalAlignment="Center"
+                         Margin="-22,-46,0,0" IsHitTestVisible="False"/>
+
+                <!-- Iraq logo as the primary mark for the Iraq Visa Tracking System -->
+                <Image Source="ms-appx:///Assets/iraqlogo.png"
+                       Width="88" Height="88" Stretch="Uniform"
+                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Grid>
+
+            <!-- ============ IRAQ staggered letters ============ -->
+            <!-- 4-letter wordmark with the same 60ms-stagger reveal as before.
+                 The trailing 6 TextBlocks keep their x:Names so the existing
+                 storyboard animations still bind, but they render an empty
+                 string + zero margin so they're invisible in the layout. -->
+            <StackPanel x:Name="TitleBlock" Orientation="Horizontal"
+                        HorizontalAlignment="Center" Margin="0,4,0,0">
+                <TextBlock x:Name="Letter01" Text="I" Style="{StaticResource WordmarkLetterStyle}" FontSize="56" Margin="6,0">
+                    <TextBlock.RenderTransform><TranslateTransform x:Name="Letter01Trans" Y="10"/></TextBlock.RenderTransform>
+                </TextBlock>
+                <TextBlock x:Name="Letter02" Text="R" Style="{StaticResource WordmarkLetterStyle}" FontSize="56" Margin="6,0">
+                    <TextBlock.RenderTransform><TranslateTransform x:Name="Letter02Trans" Y="10"/></TextBlock.RenderTransform>
+                </TextBlock>
+                <TextBlock x:Name="Letter03" Text="A" Style="{StaticResource WordmarkLetterStyle}" FontSize="56" Margin="6,0">
+                    <TextBlock.RenderTransform><TranslateTransform x:Name="Letter03Trans" Y="10"/></TextBlock.RenderTransform>
+                </TextBlock>
+                <TextBlock x:Name="Letter04" Text="Q" Style="{StaticResource WordmarkLetterStyle}" FontSize="56" Margin="6,0">
+                    <TextBlock.RenderTransform><TranslateTransform x:Name="Letter04Trans" Y="10"/></TextBlock.RenderTransform>
+                </TextBlock>
+                <!-- Hidden placeholders so the existing storyboards keep their targets. -->
+                <TextBlock x:Name="Letter05" Text="" Style="{StaticResource WordmarkLetterStyle}" Margin="0" Width="0">
+                    <TextBlock.RenderTransform><TranslateTransform x:Name="Letter05Trans" Y="10"/></TextBlock.RenderTransform>
+                </TextBlock>
+                <TextBlock x:Name="Letter06" Text="" Style="{StaticResource WordmarkLetterStyle}" Margin="0" Width="0">
+                    <TextBlock.RenderTransform><TranslateTransform x:Name="Letter06Trans" Y="10"/></TextBlock.RenderTransform>
+                </TextBlock>
+                <TextBlock x:Name="Letter07" Text="" Style="{StaticResource WordmarkLetterStyle}" Margin="0" Width="0">
+                    <TextBlock.RenderTransform><TranslateTransform x:Name="Letter07Trans" Y="10"/></TextBlock.RenderTransform>
+                </TextBlock>
+                <TextBlock x:Name="Letter08" Text="" Style="{StaticResource WordmarkLetterStyle}" Margin="0" Width="0">
+                    <TextBlock.RenderTransform><TranslateTransform x:Name="Letter08Trans" Y="10"/></TextBlock.RenderTransform>
+                </TextBlock>
+                <TextBlock x:Name="Letter09" Text="" Style="{StaticResource WordmarkLetterStyle}" Margin="0" Width="0">
+                    <TextBlock.RenderTransform><TranslateTransform x:Name="Letter09Trans" Y="10"/></TextBlock.RenderTransform>
+                </TextBlock>
+                <TextBlock x:Name="Letter10" Text="" Style="{StaticResource WordmarkLetterStyle}" Margin="0" Width="0">
+                    <TextBlock.RenderTransform><TranslateTransform x:Name="Letter10Trans" Y="10"/></TextBlock.RenderTransform>
+                </TextBlock>
+            </StackPanel>
+
+            <!-- Champagne accent line + diffused glow -->
+            <Grid HorizontalAlignment="Center" Width="540">
+                <Rectangle x:Name="AccentBarGlow" Height="8" Width="0"
+                           RadiusX="4" RadiusY="4" HorizontalAlignment="Left">
+                    <Rectangle.Fill>
+                        <LinearGradientBrush StartPoint="0,0.5" EndPoint="1,0.5">
+                            <GradientStop Color="#00D4AF37" Offset="0"/>
+                            <GradientStop Color="#55F9E79F" Offset="0.5"/>
+                            <GradientStop Color="#00D4AF37" Offset="1"/>
+                        </LinearGradientBrush>
+                    </Rectangle.Fill>
+                </Rectangle>
+                <Rectangle x:Name="AccentBar" Height="1.2" Width="0"
+                           Fill="#D4AF37" HorizontalAlignment="Left"/>
+            </Grid>
+
+            <!-- VISA TRACKING SYSTEM -->
+            <TextBlock x:Name="SubtitleBlock"
+                       Text="VISA TRACKING SYSTEM"
+                       Foreground="White" Opacity="0"
+                       HorizontalAlignment="Center"
+                       FontSize="14" FontWeight="SemiBold"
+                       CharacterSpacing="500"
+                       Margin="0,4,0,0"/>
+
+            <!-- ============ Straight route line + gliding airplane (plane.png) ============ -->
+            <Grid x:Name="RouteBlock" Width="600" Height="110" Opacity="0" Margin="0,18,0,4">
+                <Grid.Clip>
+                    <RectangleGeometry Rect="0,0,600,110" />
+                </Grid.Clip>
+
+                <!-- Faint background dashed line (full route preview) -->
+                <Line X1="20" Y1="55" X2="580" Y2="55"
+                      Stroke="#33D4AF37" StrokeThickness="1.4"
+                      StrokeDashArray="5,5" StrokeDashCap="Round"/>
+
+                <!-- Solid gold "wake" line — grows from left dot to follow the plane -->
+                <Line x:Name="WakeLine" X1="20" Y1="55" X2="20" Y2="55"
+                      Stroke="#FCBF49" StrokeThickness="2.2"
+                      StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+
+                <!-- Origin / destination dots — centered on the line at y=55 -->
+                <Grid HorizontalAlignment="Left" VerticalAlignment="Top" Margin="9,44,0,0">
+                    <Ellipse Width="22" Height="22" Opacity="0.35">
+                        <Ellipse.Fill>
+                            <RadialGradientBrush Center="0.5,0.5" RadiusX="0.5" RadiusY="0.5">
+                                <GradientStop Color="#FCBF49" Offset="0" />
+                                <GradientStop Color="Transparent" Offset="1" />
+                            </RadialGradientBrush>
+                        </Ellipse.Fill>
+                    </Ellipse>
+                    <Ellipse Width="12" Height="12" Fill="#FCBF49" />
+                </Grid>
+                <Grid HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,44,9,0">
+                    <Ellipse Width="22" Height="22" Opacity="0.35">
+                        <Ellipse.Fill>
+                            <RadialGradientBrush Center="0.5,0.5" RadiusX="0.5" RadiusY="0.5">
+                                <GradientStop Color="#FCBF49" Offset="0" />
+                                <GradientStop Color="Transparent" Offset="1" />
+                            </RadialGradientBrush>
+                        </Ellipse.Fill>
+                    </Ellipse>
+                    <Ellipse Width="12" Height="12" Fill="#FCBF49" />
+                </Grid>
+
+                <!-- The airplane image (plane.png) glides L→R -->
+                <Image Source="ms-appx:///Assets/plane.png"
+                       Width="180" Stretch="Uniform"
+                       HorizontalAlignment="Left" VerticalAlignment="Top"
+                       Margin="0,-10,0,0"
+                       IsHitTestVisible="False">
+                    <Image.RenderTransform>
+                        <TranslateTransform x:Name="PlaneTrans" X="-40"/>
+                    </Image.RenderTransform>
+                </Image>
+            </Grid>
+
+            <!-- 5 pips (in the in-app palette) -->
+            <StackPanel Orientation="Horizontal" Spacing="14" HorizontalAlignment="Center">
+                <Ellipse x:Name="Pip1" Width="14" Height="14" Fill="#1B873B" Opacity="0.25"/>
+                <Ellipse x:Name="Pip2" Width="14" Height="14" Fill="#FF9A86" Opacity="0.25"/>
+                <Ellipse x:Name="Pip3" Width="14" Height="14" Fill="#B85B00" Opacity="0.25"/>
+                <Ellipse x:Name="Pip4" Width="14" Height="14" Fill="#60B5FF" Opacity="0.25"/>
+                <Ellipse x:Name="Pip5" Width="14" Height="14" Fill="#C0392B" Opacity="0.25"/>
+            </StackPanel>
+
+            <!-- Stats -->
+            <TextBlock x:Name="StatsBlock"
+                       Text="197 destinations  ·  5 continents"
+                       FontSize="13" Foreground="White" Opacity="0"
+                       CharacterSpacing="100"
+                       HorizontalAlignment="Center"
+                       Margin="0,2,0,0"/>
+
+            <!-- Progress bar -->
+            <Grid Width="540" Height="6" Margin="0,18,0,0">
+                <Rectangle Fill="White" Opacity="0.10" RadiusX="3" RadiusY="3"/>
+                <Rectangle x:Name="ProgressFill"
+                           HorizontalAlignment="Left" Width="0"
+                           RadiusX="3" RadiusY="3">
+                    <Rectangle.Fill>
+                        <LinearGradientBrush StartPoint="0,0.5" EndPoint="1,0.5">
+                            <GradientStop Color="#D4AF37" Offset="0"/>
+                            <GradientStop Color="#F9E79F" Offset="0.5"/>
+                            <GradientStop Color="#D4AF37" Offset="1"/>
+                        </LinearGradientBrush>
+                    </Rectangle.Fill>
+                </Rectangle>
+            </Grid>
+
+            <!-- Loading + copyright -->
+            <TextBlock x:Name="LoadingText"
+                       Text="Loading..."
+                       Foreground="White" Opacity="0"
+                       FontSize="14" HorizontalAlignment="Center"
+                       Margin="0,8,0,0"/>
+            <TextBlock x:Name="CopyrightText"
+                       Text="Iraq Visa Tracking System"
+                       Foreground="White" Opacity="0"
+                       FontSize="11" HorizontalAlignment="Center"/>
+        </StackPanel>
+    </Grid>
+</Window>

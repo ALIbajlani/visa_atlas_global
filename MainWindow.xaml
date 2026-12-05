@@ -1,0 +1,259 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Window
+    x:Class="VisaAtlas.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:local="using:VisaAtlas"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    Title="Iraq Visa Tracking System"
+    mc:Ignorable="d">
+    <Window.SystemBackdrop>
+        <MicaBackdrop Kind="BaseAlt" />
+    </Window.SystemBackdrop>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="48" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <TitleBar
+            x:Name="AppTitleBar"
+            Title="Visa Atlas"
+            Subtitle="Global Visa Intelligence"
+            BackRequested="TitleBar_BackRequested"
+            IsBackButtonVisible="{x:Bind NavFrame.CanGoBack, Mode=OneWay}"
+            IsPaneToggleButtonVisible="True"
+            PaneToggleRequested="TitleBar_PaneToggleRequested">
+            <TitleBar.IconSource>
+                <ImageIconSource ImageSource="Assets/iraqlogo.png" />
+            </TitleBar.IconSource>
+        </TitleBar>
+
+        <NavigationView
+            x:Name="NavView"
+            Grid.Row="1"
+            IsBackButtonVisible="Collapsed"
+            IsPaneToggleButtonVisible="False"
+            IsSettingsVisible="False"
+            PaneDisplayMode="Left"
+            OpenPaneLength="260"
+            CompactPaneLength="56"
+            SelectionChanged="NavView_SelectionChanged">
+
+            <NavigationView.Resources>
+                <ResourceDictionary>
+                    <ResourceDictionary.ThemeDictionaries>
+                        <!-- Light theme: deep teal accent for a more refined look -->
+                        <ResourceDictionary x:Key="Light">
+                            <SolidColorBrush x:Key="NavigationViewItemBackgroundSelected" Color="#1F2C5F6F" />
+                            <SolidColorBrush x:Key="NavigationViewItemBackgroundSelectedPointerOver" Color="#332C5F6F" />
+                            <SolidColorBrush x:Key="NavigationViewItemBackgroundSelectedPressed" Color="#472C5F6F" />
+                            <SolidColorBrush x:Key="NavigationViewItemForegroundSelected" Color="#1A4D5C" />
+                            <SolidColorBrush x:Key="NavigationViewItemForegroundSelectedPointerOver" Color="#1A4D5C" />
+                            <SolidColorBrush x:Key="NavigationViewItemForegroundSelectedPressed" Color="#1A4D5C" />
+                            <SolidColorBrush x:Key="NavigationViewSelectionIndicatorForeground" Color="#2C5F6F" />
+                        </ResourceDictionary>
+                        <!-- Dark theme: tactical gunmetal + golden-glow selection -->
+                        <ResourceDictionary x:Key="Dark">
+                            <!-- Gunmetal pane background — single solid color override
+                                 because NavigationView's PaneBackground accepts the
+                                 resource via these theme keys (not inline brushes). -->
+                            <SolidColorBrush x:Key="NavigationViewDefaultPaneBackground" Color="#161B24" />
+                            <SolidColorBrush x:Key="NavigationViewExpandedPaneBackground" Color="#161B24" />
+                            <SolidColorBrush x:Key="NavigationViewTopPaneBackground" Color="#161B24" />
+                            <!-- Selected: semi-transparent gold for the frosted-pill look. -->
+                            <SolidColorBrush x:Key="NavigationViewItemBackgroundSelected" Color="#1FD4AF37" />
+                            <SolidColorBrush x:Key="NavigationViewItemBackgroundSelectedPointerOver" Color="#33D4AF37" />
+                            <SolidColorBrush x:Key="NavigationViewItemBackgroundSelectedPressed" Color="#4DD4AF37" />
+                            <!-- Foreground / icon glyph in classic gold when selected. -->
+                            <SolidColorBrush x:Key="NavigationViewItemForegroundSelected" Color="#D4AF37" />
+                            <SolidColorBrush x:Key="NavigationViewItemForegroundSelectedPointerOver" Color="#E5C457" />
+                            <SolidColorBrush x:Key="NavigationViewItemForegroundSelectedPressed" Color="#FFD700" />
+                            <!-- Brighter gold for the selection indicator bar (left-edge accent). -->
+                            <SolidColorBrush x:Key="NavigationViewSelectionIndicatorForeground" Color="#FFD700" />
+                            <!-- Hover (unselected) — gunmetal lift, slightly lighter -->
+                            <SolidColorBrush x:Key="NavigationViewItemBackgroundPointerOver" Color="#1FFFFFFF" />
+                            <SolidColorBrush x:Key="NavigationViewItemBackgroundPressed" Color="#33FFFFFF" />
+                        </ResourceDictionary>
+                    </ResourceDictionary.ThemeDictionaries>
+
+                    <!-- Section header text style — tight caps + tertiary muted color -->
+                    <Style x:Key="SectionHeaderTextStyle" TargetType="TextBlock">
+                        <Setter Property="FontSize" Value="10" />
+                        <Setter Property="FontWeight" Value="SemiBold" />
+                        <Setter Property="CharacterSpacing" Value="180" />
+                        <Setter Property="Foreground" Value="{ThemeResource TextFillColorTertiaryBrush}" />
+                        <Setter Property="Margin" Value="18,16,12,4" />
+                    </Style>
+
+                    <!-- Nav icon style — unified weight + size + theme-aware color -->
+                    <Style x:Key="NavIconStyle" TargetType="FontIcon">
+                        <Setter Property="FontSize" Value="18" />
+                        <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+                    </Style>
+
+                    <!-- Nav label style — refined sizing -->
+                    <Style x:Key="NavLabelStyle" TargetType="TextBlock">
+                        <Setter Property="FontSize" Value="13" />
+                        <Setter Property="FontWeight" Value="SemiBold" />
+                    </Style>
+                </ResourceDictionary>
+            </NavigationView.Resources>
+
+            <!-- Pane header: tactical brand block (logo tile + title). -->
+            <NavigationView.PaneHeader>
+                <Grid Padding="12,14,8,10">
+                    <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                        <Border Width="40" Height="40" CornerRadius="11"
+                                BorderBrush="#FCBF49" BorderThickness="1.5">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#2C5F6F" Offset="0" />
+                                    <GradientStop Color="#003049" Offset="1" />
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <Image Source="ms-appx:///Assets/iraqlogo.png"
+                                   Width="32" Height="32" Stretch="Uniform" />
+                        </Border>
+                        <StackPanel VerticalAlignment="Center" Spacing="1">
+                            <TextBlock Text="Visa Atlas" FontWeight="Bold" FontSize="16"
+                                       Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
+                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                <Rectangle Width="6" Height="2" RadiusX="1" RadiusY="1" Fill="#FCBF49" VerticalAlignment="Center" />
+                                <TextBlock Text="IRAQ TRACKING SYSTEM" FontSize="9"
+                                           CharacterSpacing="200"
+                                           Foreground="#FCBF49"
+                                           VerticalAlignment="Center" />
+                            </StackPanel>
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
+            </NavigationView.PaneHeader>
+
+            <NavigationView.MenuItems>
+
+                <!-- DISCOVER -->
+                <NavigationViewItemHeader>
+                    <StackPanel Orientation="Horizontal" Spacing="8" Margin="18,16,12,4" VerticalAlignment="Center">
+                        <Rectangle Width="3" Height="11" RadiusX="1.5" RadiusY="1.5" Fill="#FCBF49" VerticalAlignment="Center" />
+                        <TextBlock Text="DISCOVER" FontSize="10" FontWeight="SemiBold"
+                                   CharacterSpacing="200" Foreground="#FCBF49" />
+                    </StackPanel>
+                </NavigationViewItemHeader>
+
+                <NavigationViewItem Tag="home" IsSelected="True"
+                                    ToolTipService.ToolTip="Home — Ctrl+1">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE80F;" FontSize="18" Foreground="#FCBF49" />
+                    </NavigationViewItem.Icon>
+                    <TextBlock Text="Home" Style="{StaticResource NavLabelStyle}" />
+                </NavigationViewItem>
+
+                <NavigationViewItem Tag="map"
+                                    ToolTipService.ToolTip="World Map — Ctrl+3">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE909;" FontSize="18" Foreground="#60B5FF" />
+                    </NavigationViewItem.Icon>
+                    <TextBlock Text="Map View" Style="{StaticResource NavLabelStyle}" />
+                </NavigationViewItem>
+
+                <NavigationViewItem Tag="compare"
+                                    ToolTipService.ToolTip="Compare passports — Ctrl+4">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE8AB;" FontSize="18" Foreground="#C77DFF" />
+                    </NavigationViewItem.Icon>
+                    <TextBlock Text="Compare" Style="{StaticResource NavLabelStyle}" />
+                </NavigationViewItem>
+
+                <NavigationViewItem Tag="profile"
+                                    ToolTipService.ToolTip="Country Profile — Ctrl+5">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE128;" FontSize="18" Foreground="#4ADE80" />
+                    </NavigationViewItem.Icon>
+                    <TextBlock Text="Country Profile" Style="{StaticResource NavLabelStyle}" />
+                </NavigationViewItem>
+
+                <!-- TRAVELERS -->
+                <NavigationViewItemHeader>
+                    <StackPanel Orientation="Horizontal" Spacing="8" Margin="18,16,12,4" VerticalAlignment="Center">
+                        <Rectangle Width="3" Height="11" RadiusX="1.5" RadiusY="1.5" Fill="#FF9A86" VerticalAlignment="Center" />
+                        <TextBlock Text="TRAVELERS" FontSize="10" FontWeight="SemiBold"
+                                   CharacterSpacing="200" Foreground="#FF9A86" />
+                    </StackPanel>
+                </NavigationViewItemHeader>
+
+                <NavigationViewItem Tag="people"
+                                    ToolTipService.ToolTip="Travelers — Ctrl+6">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE716;" FontSize="18" Foreground="#FF9A86" />
+                    </NavigationViewItem.Icon>
+                    <TextBlock Text="Travelers" Style="{StaticResource NavLabelStyle}" />
+                </NavigationViewItem>
+
+                <NavigationViewItem Tag="timeline"
+                                    ToolTipService.ToolTip="Timeline &amp; alerts — Ctrl+7">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE787;" FontSize="18" Foreground="#F77F00" />
+                    </NavigationViewItem.Icon>
+                    <TextBlock Text="Timeline" Style="{StaticResource NavLabelStyle}" />
+                </NavigationViewItem>
+
+                <!-- ABOUT -->
+                <NavigationViewItemHeader>
+                    <StackPanel Orientation="Horizontal" Spacing="8" Margin="18,16,12,4" VerticalAlignment="Center">
+                        <Rectangle Width="3" Height="11" RadiusX="1.5" RadiusY="1.5" Fill="#7DD3FC" VerticalAlignment="Center" />
+                        <TextBlock Text="ABOUT" FontSize="10" FontWeight="SemiBold"
+                                   CharacterSpacing="200" Foreground="#7DD3FC" />
+                    </StackPanel>
+                </NavigationViewItemHeader>
+
+                <NavigationViewItem Tag="features"
+                                    ToolTipService.ToolTip="App features &amp; services — Ctrl+9">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE946;" FontSize="18" Foreground="#7DD3FC" />
+                    </NavigationViewItem.Icon>
+                    <TextBlock Text="App Features" Style="{StaticResource NavLabelStyle}" />
+                </NavigationViewItem>
+
+                <NavigationViewItem Tag="assistant"
+                                    ToolTipService.ToolTip="AI Visa Assistant (Gemini) — Ctrl+0">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE99A;" FontSize="18" Foreground="#E879F9" />
+                    </NavigationViewItem.Icon>
+                    <TextBlock Text="AI Assistant" Style="{StaticResource NavLabelStyle}" />
+                </NavigationViewItem>
+
+            </NavigationView.MenuItems>
+
+            <!-- Footer menu items participate in SelectionChanged like main menu items -->
+            <NavigationView.FooterMenuItems>
+                <NavigationViewItem Tag="settings"
+                                    ToolTipService.ToolTip="Settings">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE713;" FontSize="18" Foreground="#94A3B8" />
+                    </NavigationViewItem.Icon>
+                    <TextBlock Text="Settings" Style="{StaticResource NavLabelStyle}" />
+                </NavigationViewItem>
+            </NavigationView.FooterMenuItems>
+
+            <!-- Pane footer — gold accent rule + tactical brand line -->
+            <NavigationView.PaneFooter>
+                <StackPanel Padding="18,10,14,14" Spacing="3">
+                    <Rectangle Height="1" Margin="0,0,0,8" Fill="#66D4AF37" />
+                    <TextBlock Text="VISA ATLAS GLOBAL"
+                               FontSize="10" FontWeight="SemiBold"
+                               CharacterSpacing="200"
+                               Foreground="#D4AF37" />
+                    <TextBlock Text="v1.0  ·  Data 2024–2026"
+                               FontSize="10"
+                               CharacterSpacing="80"
+                               Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+                </StackPanel>
+            </NavigationView.PaneFooter>
+
+            <Frame x:Name="NavFrame" />
+        </NavigationView>
+    </Grid>
+</Window>

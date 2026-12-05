@@ -1,0 +1,217 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Page
+    x:Class="VisaAtlas.Pages.SettingsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:local="using:VisaAtlas.Pages"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    Background="Transparent"
+    mc:Ignorable="d">
+    <Grid Padding="24,16,24,16" RowSpacing="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Spacing="4">
+            <TextBlock Style="{StaticResource TitleTextBlockStyle}" Text="Settings" />
+            <TextBlock Text="Default passport, theme, notifications, and data tools."
+                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+        </StackPanel>
+
+        <ScrollViewer Grid.Row="1">
+            <StackPanel Spacing="16" MaxWidth="780" HorizontalAlignment="Left">
+                <Border Background="{ThemeResource LayerFillColorDefaultBrush}"
+                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                        BorderThickness="1" CornerRadius="8" Padding="16">
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="Default Passport"
+                                   Style="{StaticResource BodyStrongTextBlockStyle}" />
+                        <TextBlock Text="Used to pre-fill the Origin field on Search and Map View."
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        <ComboBox x:Name="DefaultOriginCombo" MinWidth="280"
+                                  PlaceholderText="Select a passport country"
+                                  SelectionChanged="DefaultOriginCombo_SelectionChanged" />
+                    </StackPanel>
+                </Border>
+
+                <Border Background="{ThemeResource LayerFillColorDefaultBrush}"
+                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                        BorderThickness="1" CornerRadius="8" Padding="16">
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="Theme"
+                                   Style="{StaticResource BodyStrongTextBlockStyle}" />
+                        <RadioButtons x:Name="ThemeRadios"
+                                      SelectionChanged="ThemeRadios_SelectionChanged">
+                            <x:String>System Default</x:String>
+                            <x:String>Light</x:String>
+                            <x:String>Dark</x:String>
+                        </RadioButtons>
+                    </StackPanel>
+                </Border>
+
+                <Border Background="{ThemeResource LayerFillColorDefaultBrush}"
+                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                        BorderThickness="1" CornerRadius="8" Padding="16">
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="Notifications"
+                                   Style="{StaticResource BodyStrongTextBlockStyle}" />
+                        <TextBlock Text="Surface alerts about passport expiry, Schengen overstay risk, and visa-application deadlines on the Home dashboard. Optionally show Windows toast notifications when alerts are detected."
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                   TextWrapping="Wrap" />
+                        <ToggleSwitch x:Name="NotificationsToggle"
+                                      Header="Windows toast notifications"
+                                      OnContent="Enabled" OffContent="Disabled"
+                                      Toggled="NotificationsToggle_Toggled" />
+                        <Button Click="OnTestNotification_Click">Send test alert</Button>
+                    </StackPanel>
+                </Border>
+
+                <Border Background="{ThemeResource LayerFillColorDefaultBrush}"
+                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                        BorderThickness="1" CornerRadius="8" Padding="16">
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="Document Vault"
+                                   Style="{StaticResource BodyStrongTextBlockStyle}" />
+                        <TextBlock Text="Local folder where you store passport scans, visa PDFs, and supporting documents. Each traveler can also override their own vault path."
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                   TextWrapping="Wrap" />
+                        <Grid ColumnSpacing="8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBox x:Name="VaultPathBox" PlaceholderText="C:\Users\You\Documents\VisaVault" />
+                            <Button Grid.Column="1" Content="Pick folder" Click="OnPickVault_Click" />
+                            <Button Grid.Column="2" Content="Open" Click="OnOpenVault_Click" />
+                        </Grid>
+                        <ToggleSwitch x:Name="EncryptionToggle"
+                                      Header="Encrypt vault files at rest (AES-256, DPAPI-wrapped key)"
+                                      OnContent="On — new attachments encrypted"
+                                      OffContent="Off"
+                                      Toggled="EncryptionToggle_Toggled" />
+                        <TextBlock FontSize="11"
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                   TextWrapping="Wrap"
+                                   Text="When enabled, newly attached vault files are encrypted with a 256-bit AES key. The key is wrapped with Windows DPAPI (CurrentUser scope) and stored as .vaultkey inside the vault. Existing unencrypted files remain readable; only new attachments are encrypted." />
+                    </StackPanel>
+                </Border>
+
+                <Border Background="{ThemeResource LayerFillColorDefaultBrush}"
+                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                        BorderThickness="1" CornerRadius="8" Padding="16">
+                    <StackPanel Spacing="10">
+                        <TextBlock Text="Visa Data Updates"
+                                   Style="{StaticResource BodyStrongTextBlockStyle}" />
+                        <TextBlock TextWrapping="Wrap"
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                   Text="Pull the latest country-pair visa rules from a free public source (Ilya Yankou's open passport-index dataset on GitHub by default). Your manually edited rules are preserved." />
+                        <Grid ColumnSpacing="8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBox x:Name="DataSourceBox"
+                                     Header="Data source URL (CSV)"
+                                     PlaceholderText="https://raw.githubusercontent.com/…/passport-index-tidy.csv" />
+                            <Button Grid.Column="1" Content="Reset to default"
+                                    VerticalAlignment="Bottom" Click="OnResetSourceUrl_Click" />
+                        </Grid>
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Button Style="{StaticResource AccentButtonStyle}"
+                                    Click="OnCheckUpdatesAsync_Click">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <FontIcon Glyph="&#xE895;" FontSize="14" />
+                                    <TextBlock Text="Check for updates" />
+                                </StackPanel>
+                            </Button>
+                            <ToggleSwitch x:Name="AutoCheckToggle"
+                                          OnContent="Auto-check on launch"
+                                          OffContent="Manual only"
+                                          Toggled="AutoCheckToggle_Toggled" />
+                        </StackPanel>
+                        <ProgressBar x:Name="UpdateProgress" Visibility="Collapsed" IsIndeterminate="True" />
+                        <TextBlock x:Name="UpdateStatusText"
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                   TextWrapping="Wrap" FontSize="12" />
+                        <TextBlock x:Name="UpdateMetaText"
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                   FontSize="11" />
+                    </StackPanel>
+                </Border>
+
+                <Border Background="{ThemeResource LayerFillColorDefaultBrush}"
+                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                        BorderThickness="1" CornerRadius="8" Padding="16">
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="Database"
+                                   Style="{StaticResource BodyStrongTextBlockStyle}" />
+                        <TextBlock x:Name="DbPathText"
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                   IsTextSelectionEnabled="True" TextWrapping="Wrap" />
+                        <TextBlock x:Name="DbStatsText"
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                   FontSize="12" />
+                        <Button Click="OnRefreshSeedAsync_Click">Re-seed visa rules from bundled files</Button>
+                    </StackPanel>
+                </Border>
+
+                <Border Background="{ThemeResource LayerFillColorDefaultBrush}"
+                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                        BorderThickness="1" CornerRadius="8" Padding="16">
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="AI Assistant"
+                                   Style="{StaticResource BodyStrongTextBlockStyle}" />
+                        <TextBlock TextWrapping="Wrap"
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                   Text="The AI Visa Assistant runs on Pollinations.ai — a free, public service. No API key, no signup. Pick which model to use for replies." />
+                        <ComboBox x:Name="GeminiModelBox"
+                                  Header="Model"
+                                  MinWidth="280"
+                                  SelectionChanged="GeminiModelBox_SelectionChanged">
+                            <ComboBoxItem Content="openai" Tag="openai" />
+                            <ComboBoxItem Content="openai-large" Tag="openai-large" />
+                            <ComboBoxItem Content="mistral" Tag="mistral" />
+                            <ComboBoxItem Content="llama" Tag="llama" />
+                            <ComboBoxItem Content="qwen-coder" Tag="qwen-coder" />
+                            <ComboBoxItem Content="gemini" Tag="gemini" />
+                            <ComboBoxItem Content="claude" Tag="claude" />
+                        </ComboBox>
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Button Click="OnTestGemini_Click">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <FontIcon Glyph="&#xE99A;" FontSize="14" />
+                                    <TextBlock Text="Test connection" />
+                                </StackPanel>
+                            </Button>
+                            <HyperlinkButton Content="About Pollinations.ai"
+                                             NavigateUri="https://pollinations.ai/" />
+                        </StackPanel>
+                        <TextBlock x:Name="GeminiStatusText"
+                                   FontSize="11" TextWrapping="Wrap"
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    </StackPanel>
+                </Border>
+
+                <Border Background="{ThemeResource LayerFillColorDefaultBrush}"
+                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                        BorderThickness="1" CornerRadius="8" Padding="16">
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="About"
+                                   Style="{StaticResource BodyStrongTextBlockStyle}" />
+                        <TextBlock Text="Visa Atlas — Global Visa Intelligence Tool" />
+                        <TextBlock Text="Schema v4 — Persons + TravelLogs + ApplicationTrackers + freshness scoring."
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        <TextBlock Text="Standalone Windows 11 app, WinUI 3 + SQLite. Offline-capable."
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <InfoBar x:Name="StatusBar" Grid.Row="1" VerticalAlignment="Bottom"
+                 HorizontalAlignment="Left" IsOpen="False" Margin="16" />
+    </Grid>
+</Page>

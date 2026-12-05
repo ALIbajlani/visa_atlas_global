@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "VisaAtlas (Package)": {
+      "commandName": "MsixPackage"
+    },
+    "VisaAtlas (Unpackaged)": {
+      "commandName": "Project"
+    }
+  }
+}

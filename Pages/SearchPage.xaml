@@ -1,0 +1,440 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Page
+    x:Class="VisaAtlas.Pages.SearchPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:controls="using:CommunityToolkit.WinUI.UI.Controls"
+    xmlns:models="using:VisaAtlas.Models"
+    Background="Transparent"
+    mc:Ignorable="d">
+
+    <ScrollViewer VerticalScrollMode="Auto" VerticalScrollBarVisibility="Auto">
+        <Grid Padding="20,12,20,12" RowSpacing="14">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />  <!-- Hero -->
+                <RowDefinition Height="Auto" />  <!-- Recent / quick passport -->
+                <RowDefinition Height="Auto" />  <!-- Filters -->
+                <RowDefinition Height="Auto" />  <!-- Active filter pills -->
+                <RowDefinition Height="Auto" />  <!-- Status / view toggle / breakdown -->
+                <RowDefinition Height="Auto" />  <!-- Transit warning -->
+                <RowDefinition Height="Auto" />  <!-- Results area (DataGrid or cards) + detail pane -->
+            </Grid.RowDefinitions>
+
+            <!-- UNIFIED SEARCH CARD: hero + quick passport + filters + actions -->
+            <Border Grid.Row="0" CornerRadius="20" Padding="0">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#2C5F6F" Offset="0" />
+                        <GradientStop Color="#1A3F4F" Offset="0.5" />
+                        <GradientStop Color="#003049" Offset="1" />
+                    </LinearGradientBrush>
+                </Border.Background>
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="4" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <!-- Top accent ribbon: signature 4-color band -->
+                    <Border Grid.Row="0" CornerRadius="20,20,0,0">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                <GradientStop Color="#FCBF49" Offset="0" />
+                                <GradientStop Color="#F77F00" Offset="0.34" />
+                                <GradientStop Color="#D62828" Offset="0.66" />
+                                <GradientStop Color="#60B5FF" Offset="1" />
+                            </LinearGradientBrush>
+                        </Border.Background>
+                    </Border>
+
+                    <Grid Grid.Row="1" Padding="28,22,28,20" RowSpacing="16">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <!-- HEADER: icon + title -->
+                        <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">
+                            <Border Width="46" Height="46" CornerRadius="12" Background="#33FCBF49">
+                                <FontIcon Glyph="&#xE721;" FontSize="20" Foreground="#FCBF49" />
+                            </Border>
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="Visa Search"
+                                           Foreground="White" FontSize="26" FontWeight="SemiBold" />
+                                <TextBlock Text="Find any visa, anywhere — 199 passports × 199 destinations."
+                                           Foreground="White" Opacity="0.75" FontSize="13" />
+                            </StackPanel>
+                        </StackPanel>
+
+                        <!-- QUICK PASSPORT bar -->
+                        <Border Grid.Row="1" CornerRadius="12" Padding="14,10"
+                                Background="#14FFFFFF" BorderBrush="#22FFFFFF" BorderThickness="1">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                    <FontIcon Glyph="&#xE82F;" FontSize="13" Foreground="#FCBF49" />
+                                    <TextBlock Text="QUICK PASSPORT"
+                                               Foreground="#FCBF49" FontSize="10"
+                                               FontWeight="SemiBold" CharacterSpacing="200"
+                                               VerticalAlignment="Center" />
+                                </StackPanel>
+                                <ItemsRepeater Grid.Column="1" x:Name="QuickPassportRepeater" Margin="14,0,0,0">
+                                    <ItemsRepeater.Layout>
+                                        <StackLayout Orientation="Horizontal" Spacing="6" />
+                                    </ItemsRepeater.Layout>
+                                </ItemsRepeater>
+                                <TextBlock x:Name="StrengthLabel" Grid.Column="2"
+                                           Foreground="#FCBF49"
+                                           FontSize="11" FontWeight="SemiBold"
+                                           VerticalAlignment="Center" />
+                            </Grid>
+                        </Border>
+
+                        <!-- FILTER GLASS-CARDS: Passport · Destination · Duration -->
+                        <Grid Grid.Row="2" ColumnSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <Border Grid.Column="0" CornerRadius="14" Padding="14,12"
+                                    RequestedTheme="Light"
+                                    Background="#F5F8FA" BorderBrush="#55FCBF49" BorderThickness="1">
+                                <StackPanel Spacing="6">
+                                    <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                        <Border Width="26" Height="26" CornerRadius="7" Background="#33FCBF49">
+                                            <FontIcon Glyph="&#xE82F;" FontSize="12" Foreground="#B8860B" />
+                                        </Border>
+                                        <TextBlock Text="PASSPORT" FontSize="13" FontWeight="Bold"
+                                                   CharacterSpacing="220" Foreground="#B8860B"
+                                                   VerticalAlignment="Center" />
+                                    </StackPanel>
+                                    <AutoSuggestBox x:Name="OriginBox"
+                                                    PlaceholderText="Any — type a country"
+                                                    QueryIcon="Find"
+                                                    TextChanged="OriginBox_TextChanged"
+                                                    SuggestionChosen="OriginBox_SuggestionChosen"
+                                                    QuerySubmitted="OriginBox_QuerySubmitted" />
+                                </StackPanel>
+                            </Border>
+
+                            <Border Grid.Column="1" CornerRadius="14" Padding="14,12"
+                                    RequestedTheme="Light"
+                                    Background="#F5F8FA" BorderBrush="#5560B5FF" BorderThickness="1">
+                                <StackPanel Spacing="6">
+                                    <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                        <Border Width="26" Height="26" CornerRadius="7" Background="#3360B5FF">
+                                            <FontIcon Glyph="&#xE128;" FontSize="12" Foreground="#3B7AD9" />
+                                        </Border>
+                                        <TextBlock Text="DESTINATION" FontSize="13" FontWeight="Bold"
+                                                   CharacterSpacing="220" Foreground="#3B7AD9"
+                                                   VerticalAlignment="Center" />
+                                    </StackPanel>
+                                    <AutoSuggestBox x:Name="DestBox"
+                                                    PlaceholderText="Any — type a country"
+                                                    QueryIcon="Find"
+                                                    TextChanged="DestBox_TextChanged"
+                                                    SuggestionChosen="DestBox_SuggestionChosen"
+                                                    QuerySubmitted="DestBox_QuerySubmitted" />
+                                </StackPanel>
+                            </Border>
+
+                            <Border Grid.Column="2" CornerRadius="14" Padding="14,12"
+                                    RequestedTheme="Light"
+                                    Background="#F5F8FA" BorderBrush="#55FF9A86" BorderThickness="1">
+                                <StackPanel Spacing="6">
+                                    <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                        <Border Width="26" Height="26" CornerRadius="7" Background="#33FF9A86">
+                                            <FontIcon Glyph="&#xE787;" FontSize="12" Foreground="#D62828" />
+                                        </Border>
+                                        <TextBlock Text="DURATION" FontSize="13" FontWeight="Bold"
+                                                   CharacterSpacing="220" Foreground="#D62828"
+                                                   VerticalAlignment="Center" />
+                                    </StackPanel>
+                                    <DropDownButton x:Name="DurationDropdown"
+                                                    HorizontalAlignment="Stretch"
+                                                    HorizontalContentAlignment="Stretch"
+                                                    MinHeight="32" Padding="12,6">
+                                        <TextBlock x:Name="DurationLabel"
+                                                   Text="Any duration"
+                                                   VerticalAlignment="Center"
+                                                   TextTrimming="CharacterEllipsis" />
+                                        <DropDownButton.Flyout>
+                                            <MenuFlyout Placement="Bottom">
+                                                <MenuFlyoutItem Text="Any duration" Click="OnDurationAny_Click">
+                                                    <MenuFlyoutItem.Icon>
+                                                        <FontIcon Glyph="&#xE894;" />
+                                                    </MenuFlyoutItem.Icon>
+                                                </MenuFlyoutItem>
+                                                <MenuFlyoutSeparator />
+                                                <MenuFlyoutItem Text="≤ 30 days" Click="OnDuration30_Click">
+                                                    <MenuFlyoutItem.Icon>
+                                                        <FontIcon Glyph="&#xE787;" Foreground="#FF9A86" />
+                                                    </MenuFlyoutItem.Icon>
+                                                </MenuFlyoutItem>
+                                                <MenuFlyoutItem Text="≤ 90 days" Click="OnDuration90_Click">
+                                                    <MenuFlyoutItem.Icon>
+                                                        <FontIcon Glyph="&#xE787;" Foreground="#60B5FF" />
+                                                    </MenuFlyoutItem.Icon>
+                                                </MenuFlyoutItem>
+                                                <MenuFlyoutItem Text="≤ 180 days" Click="OnDuration180_Click">
+                                                    <MenuFlyoutItem.Icon>
+                                                        <FontIcon Glyph="&#xE787;" Foreground="#B85B00" />
+                                                    </MenuFlyoutItem.Icon>
+                                                </MenuFlyoutItem>
+                                            </MenuFlyout>
+                                        </DropDownButton.Flyout>
+                                    </DropDownButton>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+
+                        <!-- ACTIONS: Add rule (left, accent) + Export/Reset/Save (right, ghost) -->
+                        <Grid Grid.Row="3">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Button Grid.Column="0" Click="OnAddRule_Click" HorizontalAlignment="Left"
+                                    Background="#FCBF49" Foreground="#003049"
+                                    CornerRadius="20" Padding="18,9" BorderThickness="0"
+                                    ToolTipService.ToolTip="Manually add a new visa rule">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <FontIcon Glyph="&#xE710;" FontSize="13" />
+                                    <TextBlock Text="Add visa rule" FontWeight="SemiBold" />
+                                </StackPanel>
+                            </Button>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                                <Button Click="OnExport_Click"
+                                        Background="#22FFFFFF" Foreground="White"
+                                        BorderBrush="#33FFFFFF" BorderThickness="1"
+                                        CornerRadius="20" Padding="14,8"
+                                        ToolTipService.ToolTip="Export current results to CSV (Ctrl+E)">
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <FontIcon Glyph="&#xEDE1;" FontSize="13" />
+                                        <TextBlock Text="Export" />
+                                    </StackPanel>
+                                </Button>
+                                <Button Click="OnReset_Click"
+                                        Background="#22FFFFFF" Foreground="White"
+                                        BorderBrush="#33FFFFFF" BorderThickness="1"
+                                        CornerRadius="20" Padding="14,8">
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <FontIcon Glyph="&#xE72C;" FontSize="13" />
+                                        <TextBlock Text="Reset" />
+                                    </StackPanel>
+                                </Button>
+                                <Button Click="OnSave_Click"
+                                        Background="#22FFFFFF" Foreground="White"
+                                        BorderBrush="#33FFFFFF" BorderThickness="1"
+                                        CornerRadius="20" Padding="14,8"
+                                        ToolTipService.ToolTip="Save the current filter combination as a bookmark">
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <FontIcon Glyph="&#xE74E;" FontSize="13" />
+                                        <TextBlock Text="Save" />
+                                    </StackPanel>
+                                </Button>
+                            </StackPanel>
+                        </Grid>
+                    </Grid>
+                </Grid>
+            </Border>
+
+            <!-- ACTIVE FILTER PILLS -->
+            <ItemsRepeater Grid.Row="3" x:Name="ActiveFilterRepeater">
+                <ItemsRepeater.Layout>
+                    <StackLayout Orientation="Horizontal" Spacing="6" />
+                </ItemsRepeater.Layout>
+            </ItemsRepeater>
+
+            <!-- STATUS / BREAKDOWN / VIEW TOGGLE -->
+            <Grid Grid.Row="4" Padding="6,2" RowSpacing="6">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <Grid Grid.Row="0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">
+                        <TextBlock x:Name="ResultStatus" FontSize="18" FontWeight="SemiBold"
+                                   Text="Run a search to view results." />
+                        <TextBlock x:Name="ResultCount"
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                   VerticalAlignment="Center" />
+                    </StackPanel>
+                    <ComboBox Grid.Column="1" x:Name="SortCombo" PlaceholderText="Sort"
+                              MinWidth="230" SelectionChanged="SortCombo_SelectionChanged">
+                        <x:String>Sort: Destination A→Z</x:String>
+                        <x:String>Sort: Passport A→Z</x:String>
+                        <x:String>Sort: Longest stay</x:String>
+                        <x:String>Sort: Cheapest</x:String>
+                        <x:String>Sort: Freshest data</x:String>
+                    </ComboBox>
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="0" Margin="10,0,0,0">
+                        <Button x:Name="TableViewBtn" Click="OnTableView_Click"
+                                ToolTipService.ToolTip="Compact table view"
+                                CornerRadius="6,0,0,6" Padding="10,6">
+                            <FontIcon Glyph="&#xE8A9;" FontSize="14" />
+                        </Button>
+                        <Button x:Name="CardViewBtn" Click="OnCardView_Click"
+                                ToolTipService.ToolTip="Visual card view"
+                                CornerRadius="0,6,6,0" Padding="10,6">
+                            <FontIcon Glyph="&#xE80A;" FontSize="14" />
+                        </Button>
+                    </StackPanel>
+                </Grid>
+                <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8">
+                    <Button x:Name="ChipExempt" Background="#1B873B" Foreground="White"
+                            CornerRadius="14" Padding="14,5" BorderThickness="0"
+                            MinHeight="0" Click="OnChipFilter_Click" Tag="Exempt"
+                            ToolTipService.ToolTip="Click to filter — show only Visa-Free destinations">
+                        <TextBlock x:Name="CountExempt" Foreground="White" FontSize="13"
+                                   FontWeight="SemiBold" Text="Visa-Free 0" />
+                    </Button>
+                    <Button x:Name="ChipOnArrival" Background="#FF9A86" Foreground="#262626"
+                            CornerRadius="14" Padding="14,5" BorderThickness="0"
+                            MinHeight="0" Click="OnChipFilter_Click" Tag="OnArrival"
+                            ToolTipService.ToolTip="Click to filter — show only On-Arrival destinations">
+                        <TextBlock x:Name="CountOnArrival" Foreground="#262626" FontSize="13"
+                                   FontWeight="SemiBold" Text="On-Arrival 0" />
+                    </Button>
+                    <Button x:Name="ChipEVisa" Background="#B85B00" Foreground="White"
+                            CornerRadius="14" Padding="14,5" BorderThickness="0"
+                            MinHeight="0" Click="OnChipFilter_Click" Tag="EVisa"
+                            ToolTipService.ToolTip="Click to filter — show only E-Visa destinations">
+                        <TextBlock x:Name="CountEVisa" Foreground="White" FontSize="13"
+                                   FontWeight="SemiBold" Text="E-Visa 0" />
+                    </Button>
+                    <Button x:Name="ChipRequired" Background="#60B5FF" Foreground="#262626"
+                            CornerRadius="14" Padding="14,5" BorderThickness="0"
+                            MinHeight="0" Click="OnChipFilter_Click" Tag="Required"
+                            ToolTipService.ToolTip="Click to filter — show only Required-Visa destinations">
+                        <TextBlock x:Name="CountRequired" Foreground="#262626" FontSize="13"
+                                   FontWeight="SemiBold" Text="Required 0" />
+                    </Button>
+                    <Button x:Name="ChipProhibited" Background="#C0392B" Foreground="White"
+                            CornerRadius="14" Padding="14,5" BorderThickness="0"
+                            MinHeight="0" Click="OnChipFilter_Click" Tag="Prohibited"
+                            ToolTipService.ToolTip="Click to filter — show only Prohibited destinations">
+                        <TextBlock x:Name="CountProhibited" Foreground="White" FontSize="13"
+                                   FontWeight="SemiBold" Text="Prohibited 0" />
+                    </Button>
+                    <Button x:Name="ChipAll" Background="{ThemeResource SystemFillColorNeutralBrush}"
+                            CornerRadius="14" Padding="14,5" BorderThickness="0"
+                            MinHeight="0" Click="OnChipFilter_Click" Tag="All"
+                            ToolTipService.ToolTip="Click to clear the requirement filter">
+                        <TextBlock x:Name="CountUnique" FontSize="13"
+                                   FontWeight="SemiBold" Text="Countries 0" />
+                    </Button>
+                </StackPanel>
+            </Grid>
+
+            <!-- TRANSIT WARNING -->
+            <InfoBar x:Name="TransitBar" Grid.Row="5" IsOpen="False" Margin="0"
+                     Severity="Warning" />
+
+            <!-- RESULTS (full width) + DETAIL PANE (stacked below) -->
+            <Grid Grid.Row="6" RowSpacing="14">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*" MinHeight="420" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <Border Grid.Row="0"
+                        Background="{ThemeResource LayerFillColorDefaultBrush}"
+                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                        BorderThickness="1" CornerRadius="10">
+                    <Grid>
+                        <!-- DataGrid columns use star widths with MinWidth so they
+                             auto-fit the available horizontal space. The
+                             container itself can grow / shrink and columns rebalance
+                             without the user needing to drag headers. -->
+                        <controls:DataGrid x:Name="ResultsGrid"
+                                           Visibility="Visible"
+                                           AutoGenerateColumns="False" IsReadOnly="True"
+                                           GridLinesVisibility="Horizontal" HeadersVisibility="Column"
+                                           LoadingRow="ResultsGrid_LoadingRow"
+                                           SelectionChanged="ResultsGrid_SelectionChanged"
+                                           RowHeight="44"
+                                           HorizontalScrollBarVisibility="Visible"
+                                           CanUserResizeColumns="True"
+                                           CanUserSortColumns="True"
+                                           CanUserReorderColumns="True"
+                                           SelectionMode="Single"
+                                           AlternatingRowBackground="{ThemeResource SubtleFillColorTransparentBrush}">
+                            <controls:DataGrid.Columns>
+                                <controls:DataGridTemplateColumn Header="Passport" Width="Auto" CanUserResize="True">
+                                    <controls:DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Orientation="Horizontal" Spacing="8" Margin="8,0" VerticalAlignment="Center">
+                                                <Image Source="{Binding OriginFlagPath}" Width="22" Height="14" Stretch="Uniform" />
+                                                <TextBlock Text="{Binding OriginCountry}" VerticalAlignment="Center" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </controls:DataGridTemplateColumn.CellTemplate>
+                                </controls:DataGridTemplateColumn>
+                                <controls:DataGridTextColumn Header="Code" Binding="{Binding RouteCode}" Width="Auto" CanUserResize="True" />
+                                <controls:DataGridTextColumn Header="Visa Type" Binding="{Binding RouteName}" Width="Auto" CanUserResize="True" />
+                                <controls:DataGridTemplateColumn Header="Destination" Width="Auto" CanUserResize="True">
+                                    <controls:DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Orientation="Horizontal" Spacing="8" Margin="8,0" VerticalAlignment="Center">
+                                                <Image Source="{Binding DestFlagPath}" Width="22" Height="14" Stretch="Uniform" />
+                                                <TextBlock Text="{Binding DestCountry}" VerticalAlignment="Center" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </controls:DataGridTemplateColumn.CellTemplate>
+                                </controls:DataGridTemplateColumn>
+                                <controls:DataGridTextColumn Header="Bucket" Binding="{Binding BucketLabel}" Width="Auto" CanUserResize="True" />
+                                <controls:DataGridTextColumn Header="Cost" Binding="{Binding CostDisplay}" Width="Auto" CanUserResize="True" />
+                                <controls:DataGridTextColumn Header="Requirement" Binding="{Binding RequirementDisplay}" Width="Auto" CanUserResize="True" />
+                                <controls:DataGridTextColumn Header="Processing" Binding="{Binding ProcessingTime}" Width="Auto" CanUserResize="True" />
+                            </controls:DataGrid.Columns>
+                        </controls:DataGrid>
+                        <ScrollViewer x:Name="CardScroller" Visibility="Collapsed"
+                                      VerticalScrollBarVisibility="Auto">
+                            <ItemsRepeater x:Name="CardRepeater" Margin="14">
+                                <ItemsRepeater.Layout>
+                                    <UniformGridLayout MinItemWidth="320" MinItemHeight="160"
+                                                       MinColumnSpacing="12" MinRowSpacing="12" />
+                                </ItemsRepeater.Layout>
+                            </ItemsRepeater>
+                        </ScrollViewer>
+                    </Grid>
+                </Border>
+
+                <Border Grid.Row="1"
+                        Background="{ThemeResource LayerFillColorDefaultBrush}"
+                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                        BorderThickness="1" CornerRadius="10">
+                    <ScrollViewer VerticalScrollMode="Auto" VerticalScrollBarVisibility="Auto"
+                                  MaxHeight="520">
+                        <StackPanel x:Name="DetailPane" Padding="20" Spacing="10">
+                            <TextBlock Text="Visa Detail" Style="{StaticResource SubtitleTextBlockStyle}" />
+                            <TextBlock Text="Click a row or card to see the full visa profile, freshness, document checklist, transit warnings, and pathway hints."
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+                    </ScrollViewer>
+                </Border>
+            </Grid>
+
+            <InfoBar x:Name="StatusBar" Grid.Row="6"
+                     VerticalAlignment="Bottom" HorizontalAlignment="Left"
+                     IsOpen="False" Margin="16" />
+        </Grid>
+    </ScrollViewer>
+</Page>
