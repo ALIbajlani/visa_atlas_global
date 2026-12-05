@@ -5,7 +5,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-    Title="Iraq Visa Tracking System"
+    Title="Visa Atlas"
     mc:Ignorable="d">
 
     <Grid x:Name="RootGrid" Loaded="OnRootLoaded">
@@ -320,33 +320,33 @@
                          HorizontalAlignment="Center" VerticalAlignment="Center"
                          Margin="-22,-46,0,0" IsHitTestVisible="False"/>
 
-                <!-- Iraq logo as the primary mark for the Iraq Visa Tracking System -->
-                <Image Source="ms-appx:///Assets/iraqlogo.png"
+                <!-- App logo (globe and aircraft) as the primary mark -->
+                <Image Source="ms-appx:///Assets/logo.png"
                        Width="88" Height="88" Stretch="Uniform"
                        HorizontalAlignment="Center" VerticalAlignment="Center"/>
             </Grid>
 
-            <!-- ============ IRAQ staggered letters ============ -->
-            <!-- 4-letter wordmark with the same 60ms-stagger reveal as before.
-                 The trailing 6 TextBlocks keep their x:Names so the existing
+            <!-- ============ ATLAS staggered letters ============ -->
+            <!-- 5-letter wordmark with the same 60ms-stagger reveal as before.
+                 The trailing 5 TextBlocks keep their x:Names so the existing
                  storyboard animations still bind, but they render an empty
                  string + zero margin so they're invisible in the layout. -->
             <StackPanel x:Name="TitleBlock" Orientation="Horizontal"
                         HorizontalAlignment="Center" Margin="0,4,0,0">
-                <TextBlock x:Name="Letter01" Text="I" Style="{StaticResource WordmarkLetterStyle}" FontSize="56" Margin="6,0">
+                <TextBlock x:Name="Letter01" Text="A" Style="{StaticResource WordmarkLetterStyle}" FontSize="56" Margin="6,0">
                     <TextBlock.RenderTransform><TranslateTransform x:Name="Letter01Trans" Y="10"/></TextBlock.RenderTransform>
                 </TextBlock>
-                <TextBlock x:Name="Letter02" Text="R" Style="{StaticResource WordmarkLetterStyle}" FontSize="56" Margin="6,0">
+                <TextBlock x:Name="Letter02" Text="T" Style="{StaticResource WordmarkLetterStyle}" FontSize="56" Margin="6,0">
                     <TextBlock.RenderTransform><TranslateTransform x:Name="Letter02Trans" Y="10"/></TextBlock.RenderTransform>
                 </TextBlock>
-                <TextBlock x:Name="Letter03" Text="A" Style="{StaticResource WordmarkLetterStyle}" FontSize="56" Margin="6,0">
+                <TextBlock x:Name="Letter03" Text="L" Style="{StaticResource WordmarkLetterStyle}" FontSize="56" Margin="6,0">
                     <TextBlock.RenderTransform><TranslateTransform x:Name="Letter03Trans" Y="10"/></TextBlock.RenderTransform>
                 </TextBlock>
-                <TextBlock x:Name="Letter04" Text="Q" Style="{StaticResource WordmarkLetterStyle}" FontSize="56" Margin="6,0">
+                <TextBlock x:Name="Letter04" Text="A" Style="{StaticResource WordmarkLetterStyle}" FontSize="56" Margin="6,0">
                     <TextBlock.RenderTransform><TranslateTransform x:Name="Letter04Trans" Y="10"/></TextBlock.RenderTransform>
                 </TextBlock>
                 <!-- Hidden placeholders so the existing storyboards keep their targets. -->
-                <TextBlock x:Name="Letter05" Text="" Style="{StaticResource WordmarkLetterStyle}" Margin="0" Width="0">
+                <TextBlock x:Name="Letter05" Text="S" Style="{StaticResource WordmarkLetterStyle}" FontSize="56" Margin="6,0">
                     <TextBlock.RenderTransform><TranslateTransform x:Name="Letter05Trans" Y="10"/></TextBlock.RenderTransform>
                 </TextBlock>
                 <TextBlock x:Name="Letter06" Text="" Style="{StaticResource WordmarkLetterStyle}" Margin="0" Width="0">
@@ -483,7 +483,7 @@
                        FontSize="14" HorizontalAlignment="Center"
                        Margin="0,8,0,0"/>
             <TextBlock x:Name="CopyrightText"
-                       Text="Iraq Visa Tracking System"
+                       Text="Global Visa Atlas"
                        Foreground="White" Opacity="0"
                        FontSize="11" HorizontalAlignment="Center"/>
         </StackPanel>

@@ -56,7 +56,7 @@
                                 Width="60" Height="60" CornerRadius="14"
                                 Background="White"
                                 VerticalAlignment="Center">
-                            <Image Source="ms-appx:///Assets/iraqlogo.png"
+                            <Image Source="ms-appx:///Assets/logo.png"
                                    Width="48" Height="48"
                                    Stretch="Uniform" />
                         </Border>
@@ -64,9 +64,9 @@
                                     Spacing="2"
                                     Margin="18,0,0,0"
                                     VerticalAlignment="Center">
-                            <TextBlock Text="Iraq Visa Tracking System"
+                            <TextBlock Text="Global Visa Atlas"
                                        Foreground="White" FontSize="24" FontWeight="SemiBold" />
-                            <TextBlock Text="Visa intelligence for Iraqi passport holders and travellers to Iraq"
+                            <TextBlock Text="Visa instructions and requirements for every passport and destination"
                                        Foreground="White" Opacity="0.75" FontSize="12" />
                         </StackPanel>
                         <ComboBox x:Name="QuickPassportCombo"

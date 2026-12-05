@@ -8,7 +8,7 @@ It ships with a complete guide for Iraq (five electronic visa routes with costs,
 
 Built with WinUI 3 and .NET 10. Your data stays on your PC.
 
-![Country profile with a curated visa briefing](docs/screenshots/country-briefing.png)
+![Home page: passport access for the United Kingdom and a world map colored by visa requirement](docs/screenshots/home.png)
 
 ## How the atlas is built
 
@@ -32,7 +32,9 @@ A new installation starts with detailed rules for travel to Iraq, the Kurdistan 
 - **Map view.** A world map colored by visa requirement for the selected passport.
 - **Airport transit warnings.** Flags hubs where a passport is likely to need an airport transit visa, such as the Schengen ATV or the UK DATV.
 
-![Visa routes grouped by length of stay](docs/screenshots/visa-routes.png)
+![Country profile for Japan, built from the requirement grid](docs/screenshots/country-profile.png)
+
+![World View: destinations grouped by region and colored by visa requirement](docs/screenshots/world-view.png)
 
 ### Traveler tracking
 
@@ -88,7 +90,13 @@ Intro for the next length-of-stay group.
 - `ROUTE <letter> — <NAME> ($<price>)` becomes a colored route card. A section whose title starts with `DURATION:` becomes a banner. Any other title becomes a plain card.
 - Inside a card, short ALL-CAPS lines become field labels and lines starting with `- ` become bullets.
 
-Countries without a briefing still get the full country profile from the rule data.
+The bundled Iraq briefing shows the result:
+
+![A route card from the Iraq briefing, with its price and fields](docs/screenshots/country-briefing.png)
+
+![A length-of-stay banner followed by the next route](docs/screenshots/visa-routes.png)
+
+Countries without a briefing still get the full country profile from the rule data, with an "at a glance" summary in place of the briefing.
 
 ## Requirements
 

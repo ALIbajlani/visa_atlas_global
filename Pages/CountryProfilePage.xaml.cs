@@ -103,12 +103,12 @@ public sealed partial class CountryProfilePage : Page
         ProfilePanel.Children.Clear();
         ProfilePanel.Children.Add(BuildHeaderCard(profile));
 
-        // Iraq and United Arab Emirates have hand-curated briefings. Every other
-        // country renders a polite empty state instead of misleading partial
-        // info drawn from generic seed data.
-        bool isCurated = string.Equals(profile.Country, "Iraq", StringComparison.OrdinalIgnoreCase)
-                      || string.Equals(profile.Country, "United Arab Emirates", StringComparison.OrdinalIgnoreCase);
-        if (!isCurated)
+        // Any country with visa rules or a curated briefing gets the full profile.
+        // Countries with neither render an empty state that explains how to add data,
+        // instead of a page of zeros.
+        bool hasBriefing = !string.IsNullOrWhiteSpace(profile.CuratedNotes);
+        bool hasRules = profile.OutTotal + profile.InTotal > 0;
+        if (!hasBriefing && !hasRules)
         {
             ProfilePanel.Children.Add(BuildEmptyCountryNotice(profile.Country));
             return;
@@ -145,8 +145,8 @@ public sealed partial class CountryProfilePage : Page
     }
 
     /// <summary>
-    /// Friendly empty-state card shown when a country other than Iraq is
-    /// selected — this build ships curated briefings for Iraq and the UAE only.
+    /// Friendly empty-state card shown when a country has neither visa rules
+    /// nor a curated briefing yet. Explains the three ways to add data.
     /// </summary>
     private FrameworkElement BuildEmptyCountryNotice(string country)
     {
@@ -163,17 +163,16 @@ public sealed partial class CountryProfilePage : Page
         });
         sp.Children.Add(new TextBlock
         {
-            Text = $"No curated visa data for {country} yet",
+            Text = $"No visa data for {country} yet",
             FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
             FontSize = 20,
             HorizontalAlignment = HorizontalAlignment.Center
         });
         sp.Children.Add(new TextBlock
         {
-            Text = "Curated briefings are available for Iraq and the United Arab Emirates. "
-                 + "More countries will be added as their visa rules are verified. "
-                 + "Type \"Iraq\" in the search above to see a full briefing — "
-                 + "three duration buckets and five route cards.",
+            Text = "Load the requirement grid for every country from Settings → Visa Data Updates → "
+                 + "Check for updates, add detailed rules with \"Add visa rule\" on the Home page, "
+                 + "or write a curated briefing. Type \"Iraq\" in the search above to see a complete example.",
             FontSize = 14,
             TextWrapping = TextWrapping.Wrap,
             TextAlignment = TextAlignment.Center,
